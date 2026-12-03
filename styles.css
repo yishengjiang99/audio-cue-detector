@@ -693,3 +693,53 @@ progress {
   }
 }
 
+/* ---- Defensive countdowns (enemy Ice Block 6.2s …) ---- */
+.defense-timers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timer-chip {
+  padding: 6px 12px;
+  border: 1px solid rgba(87, 214, 129, 0.45);
+  border-radius: 999px;
+  background: rgba(87, 214, 129, 0.1);
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Phone companion layout ---- */
+@media (max-width: 600px) {
+  .how-it-works,
+  .hero-aside,
+  .visualizers {
+    display: none;
+  }
+
+  /* Decision readout first, controls after. */
+  .workspace .readout { order: -1; min-height: auto; }
+
+  .decision {
+    min-height: 38vh;
+    font-size: clamp(3.6rem, 22vw, 7rem);
+  }
+
+  .timer-chip { font-size: 1.1rem; }
+
+  body.running .hero,
+  body.running .disclaimer,
+  body.running .compact-status {
+    display: none;
+  }
+
+  body.running .decision {
+    position: sticky;
+    top: env(safe-area-inset-top, 0);
+    z-index: 2;
+    min-height: 55vh;
+  }
+}

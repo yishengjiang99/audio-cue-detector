@@ -4,6 +4,29 @@ const FFT_SIZE = 512;
 const HOP = 256;
 const MEL_COUNT = 18;
 const HISTORY_LIMIT = 90;
+// Fingerprints are computed at 16 kHz; analysis always runs at this rate.
+const ANALYSIS_RATE = 16000;
+const ANTI_ALIAS_HZ = 7200;
+
+/* RBJ low-pass biquad, used twice (4th order) before decimating to 16 kHz. */
+function makeLowpass(rate, cutoff) {
+  const w0 = 2 * Math.PI * cutoff / rate;
+  const alpha = Math.sin(w0) / (2 * Math.SQRT1_2);
+  const cos = Math.cos(w0);
+  const a0 = 1 + alpha;
+  const b0 = (1 - cos) / 2 / a0;
+  return {
+    b0, b1: (1 - cos) / a0, b2: b0,
+    a1: (-2 * cos) / a0, a2: (1 - alpha) / a0,
+    x1: 0, x2: 0, y1: 0, y2: 0,
+  };
+}
+
+function runBiquad(f, x) {
+  const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2;
+  f.x2 = f.x1; f.x1 = x; f.y2 = f.y1; f.y1 = y;
+  return y;
+}
 
 function hzToMel(hz) { return 2595 * Math.log10(1 + hz / 700); }
 function melToHz(mel) { return 700 * (10 ** (mel / 2595) - 1); }
@@ -68,22 +91,42 @@ function melFrame(samples, filters) {
   const mean = mel.reduce((a, b) => a + b, 0) / mel.length;
   const centered = mel.map((value) => value - mean);
   const norm = Math.hypot(...centered) || 1;
-  return { frame: centered.map((value) => value / norm), rms, spectrum };
+  return { frame: Float32Array.from(centered, (value) => value / norm), rms, spectrum };
 }
 
-function scoreSequence(observed, template, minFrames) {
-  const maxLen = Math.min(observed.length, template.length);
+// Phones run this on the audio thread: cap template length and score every 2nd
+// match length so ~100 preset cues stay well inside the 16 ms hop budget.
+const MAX_TEMPLATE_FRAMES = 48;
+const LENGTH_STRIDE = 2;
+
+function flattenTemplate(frames) {
+  const length = Math.min(frames.length, MAX_TEMPLATE_FRAMES);
+  const data = new Float32Array(length * MEL_COUNT);
+  for (let i = 0; i < length; i += 1) {
+    for (let j = 0; j < MEL_COUNT; j += 1) data[i * MEL_COUNT + j] = frames[i][j] || 0;
+  }
+  return { data, length };
+}
+
+/* Best mean cosine between the newest `length` observed frames and the template's first `length` frames. */
+function scoreSequence(history, template, minFrames) {
+  const histLen = history.length;
+  const maxLen = Math.min(histLen, template.length);
   if (maxLen < minFrames) return { score: -1 };
+  const tpl = template.data;
   let best = -1;
-  for (let length = minFrames; length <= maxLen; length += 1) {
+  for (let length = minFrames; ; length += LENGTH_STRIDE) {
+    if (length > maxLen) length = maxLen;
+    const base = histLen - length;
     let total = 0;
     for (let i = 0; i < length; i += 1) {
-      const obs = observed[observed.length - length + i];
-      const ref = template[i];
-      total += obs.reduce((sum, value, j) => sum + value * ref[j], 0);
+      const obs = history[base + i];
+      const off = i * MEL_COUNT;
+      for (let j = 0; j < MEL_COUNT; j += 1) total += obs[j] * tpl[off + j];
     }
     const score = total / length;
     if (score > best) best = score;
+    if (length === maxLen) break;
   }
   return { score: best };
 }
@@ -91,12 +134,20 @@ function scoreSequence(observed, template, minFrames) {
 class CueProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.filters = makeMelFilters(sampleRate);
+    this.filters = makeMelFilters(ANALYSIS_RATE);
+    // Resample input to 16 kHz when the context runs at the device rate (iOS, Firefox).
+    this.step = sampleRate / ANALYSIS_RATE;
+    this.resampling = Math.abs(this.step - 1) > 1e-6;
+    this.lowpass = this.resampling && this.step > 1
+      ? [makeLowpass(sampleRate, ANTI_ALIAS_HZ), makeLowpass(sampleRate, ANTI_ALIAS_HZ)]
+      : [];
+    this.phase = 0;
+    this.prevInput = 0;
     this.sampleRing = new Float32Array(FFT_SIZE);
     this.ringWrite = 0;
     this.samplesSinceHop = 0;
     this.featureHistory = [];
-    this.liveCapture = new Float32Array(sampleRate * 4);
+    this.liveCapture = new Float32Array(ANALYSIS_RATE * 4);
     this.captureWrite = 0;
     this.cues = [];
     this.threshold = 0.86;
@@ -111,7 +162,7 @@ class CueProcessor extends AudioWorkletProcessor {
       this.minFrames = message.minFrames ?? this.minFrames;
     }
     if (message.type === "cues") {
-      this.cues = message.cues || [];
+      this.cues = (message.cues || []).map((cue) => ({ ...cue, template: flattenTemplate(cue.features || []) }));
     }
   }
 
@@ -121,6 +172,23 @@ class CueProcessor extends AudioWorkletProcessor {
     this.liveCapture[this.captureWrite] = value;
     this.captureWrite = (this.captureWrite + 1) % this.liveCapture.length;
     this.samplesSinceHop += 1;
+  }
+
+  /* Feed one device-rate sample; emits 16 kHz samples via linear interpolation. */
+  pushInput(value) {
+    if (!this.resampling) {
+      this.pushSample(value);
+      return;
+    }
+    let filtered = value;
+    for (const f of this.lowpass) filtered = runBiquad(f, filtered);
+    // phase = position of the next output sample, in input samples, relative to prevInput.
+    while (this.phase <= 1) {
+      this.pushSample(this.prevInput + (filtered - this.prevInput) * this.phase);
+      this.phase += this.step;
+    }
+    this.phase -= 1;
+    this.prevInput = filtered;
   }
 
   readWindow() {
@@ -140,7 +208,7 @@ class CueProcessor extends AudioWorkletProcessor {
 
     let best = { score: -1, cueIndex: -1 };
     for (let i = 0; i < this.cues.length; i += 1) {
-      const scored = scoreSequence(this.featureHistory, this.cues[i].features, this.minFrames);
+      const scored = scoreSequence(this.featureHistory, this.cues[i].template, this.minFrames);
       if (scored.score > best.score) best = { score: scored.score, cueIndex: i };
     }
 
@@ -151,6 +219,10 @@ class CueProcessor extends AudioWorkletProcessor {
         type: "verdict",
         action: cue.action,
         label: cue.label,
+        role: cue.role || null,
+        key: cue.key || cue.label,
+        spellName: cue.spellName || cue.label,
+        buffDuration: cue.buffDuration ?? null,
         score: best.score,
       };
       this.featureHistory = [];
@@ -168,19 +240,19 @@ class CueProcessor extends AudioWorkletProcessor {
     let blockRms = 0;
     for (let i = 0; i < input.length; i += 1) {
       blockRms += input[i] * input[i];
-      this.pushSample(input[i]);
+      this.pushInput(input[i]);
     }
     blockRms = Math.sqrt(blockRms / input.length);
 
     if (this.samplesSinceHop >= HOP) {
-      this.samplesSinceHop = 0;
+      this.samplesSinceHop -= HOP;
       const result = this.analyzeFrame();
       if (result.verdict) {
         this.port.postMessage(result.verdict);
       }
       this.metricsCounter += 1;
       if (this.metricsCounter % 4 === 0) {
-        const captureLength = Math.min(this.liveCapture.length, sampleRate * 2);
+        const captureLength = Math.min(this.liveCapture.length, ANALYSIS_RATE * 2);
         const capture = new Float32Array(captureLength);
         const start = (this.captureWrite + this.liveCapture.length - captureLength) % this.liveCapture.length;
         for (let i = 0; i < captureLength; i += 1) {

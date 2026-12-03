@@ -9,28 +9,56 @@ import { extractFrames } from "./audio-dsp.js";
 
 const LOOPBACK_DEVICE_PATTERN = /loopback|blackhole|soundflower|vb-audio|virtual|cable output|stereo mix|what u hear|aggregate device|multi[- ]output|monitor of/i;
 
+const ANALYSIS_SAMPLE_RATE = 16000;
+const PRESET_URL = "./presets/wowhead-fingerprints.json";
+const SPOKEN_PHRASE = { PUSH: "Attack", PULL: "Run" };
+const SELF_TRIGGER_GUARD_MS = 300;
+
 class AdvisoryAudioQueue {
   constructor(audioContext) {
     this.audioContext = audioContext;
     this.queue = [];
     this.playing = false;
+    this.spoken = [];
   }
 
-  enqueue(action) {
-    const normalized = normalizeAction(action);
-    if (normalized === "NEUTRAL") return;
-    this.queue.push(normalized);
+  /* cue: { action, detail? } — detail is the spell name, spoken when enabled. */
+  enqueue(cue) {
+    const action = normalizeAction(typeof cue === "string" ? cue : cue.action);
+    if (action === "NEUTRAL" || !el.playTone.checked) return;
+    const detail = typeof cue === "string" ? "" : cue.detail || "";
+    this.queue.push({ action, detail });
+    if (navigator.vibrate) navigator.vibrate(action === "PULL" ? [120, 60, 120] : 200);
     this.drain();
   }
 
   async drain() {
-    if (this.playing || !this.queue.length || !el.playTone.checked) return;
+    if (this.playing || !this.queue.length) return;
     this.playing = true;
     while (this.queue.length) {
-      const action = this.queue.shift();
-      await this.playTone(action);
+      const cue = this.queue.shift();
+      state.suppressUntil = Number.POSITIVE_INFINITY;
+      if (el.speakCues.checked && window.speechSynthesis) await this.speak(cue);
+      else await this.playTone(cue.action);
+      state.suppressUntil = performance.now() + SELF_TRIGGER_GUARD_MS;
     }
     this.playing = false;
+  }
+
+  speak({ action, detail }) {
+    const text = [SPOKEN_PHRASE[action], el.speakSpellName.checked ? detail : ""].filter(Boolean).join(", ");
+    this.spoken.push(text);
+    return new Promise((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.25;
+      utterance.pitch = action === "PULL" ? 0.8 : 1.15;
+      utterance.volume = 1;
+      const done = () => { window.clearTimeout(fallback); resolve(); };
+      const fallback = window.setTimeout(done, 2500);
+      utterance.onend = done;
+      utterance.onerror = done;
+      window.speechSynthesis.speak(utterance);
+    });
   }
 
   playTone(action) {
@@ -52,7 +80,17 @@ class AdvisoryAudioQueue {
 
   clear() {
     this.queue = [];
+    window.speechSynthesis?.cancel();
   }
+}
+
+/* iOS only lets speech play after it was started inside a user gesture. */
+function unlockSpeech() {
+  if (!window.speechSynthesis || state.speechUnlocked) return;
+  const utterance = new SpeechSynthesisUtterance(" ");
+  utterance.volume = 0;
+  window.speechSynthesis.speak(utterance);
+  state.speechUnlocked = true;
 }
 
 const state = {
@@ -66,8 +104,14 @@ const state = {
   source: null,
   cues: [],
   liveCapture: [],
-  lastHitAt: 0,
-  lastActionAt: { PUSH: 0, PULL: 0, NEUTRAL: 0 },
+  lastHitByCue: new Map(),
+  lastActionAt: { PUSH: -Infinity, PULL: -Infinity, NEUTRAL: -Infinity },
+  suppressUntil: 0,
+  speechUnlocked: false,
+  decisionResetId: 0,
+  defensiveTimers: new Map(),
+  timerTickId: 0,
+  wakeLock: null,
   actionMap: {
     alarm: "PULL",
     warning: "PULL",
@@ -109,7 +153,8 @@ const el = Object.fromEntries(
     "recordLabel", "recordAction", "recordNotes", "confirmRecord",
     "proposalDialog", "proposalLabel", "proposalAction", "proposalStart",
     "proposalEnd", "proposalDirection", "proposalNotes", "playProposal",
-    "confirmProposal", "heroStart", "visualizers",
+    "confirmProposal", "heroStart", "visualizers", "speakCues", "speakSpellName",
+    "attackLead", "attackLeadValue", "defenseTimers", "loadPreset", "libraryStatus",
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -161,9 +206,20 @@ function microphoneConstraints(deviceId) {
   };
 }
 
+function createAudioContext(preferAnalysisRate = true) {
+  if (preferAnalysisRate) {
+    try {
+      return new AudioContext({ sampleRate: ANALYSIS_SAMPLE_RATE });
+    } catch {
+      // Some browsers reject non-native rates; the worklet resamples instead.
+    }
+  }
+  return new AudioContext();
+}
+
 async function ensureAudioContext() {
   if (!state.audioContext) {
-    state.audioContext = new AudioContext({ sampleRate: 16000 });
+    state.audioContext = createAudioContext();
     state.advisoryQueue = new AdvisoryAudioQueue(state.audioContext);
   }
   if (state.audioContext.state !== "running") await state.audioContext.resume();
@@ -191,10 +247,14 @@ function syncWorkletCues() {
   if (!state.workletNode) return;
   state.workletNode.port.postMessage({
     type: "cues",
-    cues: state.cues.map(({ label, action, features }) => ({
+    cues: state.cues.map(({ label, action, features, metadata }) => ({
       label,
       action: normalizeAction(action),
       features,
+      role: metadata?.role || null,
+      key: metadata?.spellId != null ? `spell:${metadata.spellId}` : label,
+      spellName: metadata?.spellName || label,
+      buffDuration: metadata?.buffDuration ?? null,
     })),
   });
 }
@@ -347,14 +407,32 @@ function setDecision(action) {
   el.decision.textContent = normalizeAction(action);
 }
 
-function playAdvisoryTone(action) {
-  state.advisoryQueue?.enqueue(action);
+function playAdvisoryTone(cue) {
+  state.advisoryQueue?.enqueue(cue);
+}
+
+/* Small DOM builder so labels from files, logs, and Wowhead never become HTML. */
+function h(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "className") node.className = value;
+    else if (key === "dataset") Object.assign(node.dataset, value);
+    else node.setAttribute(key, value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : String(child));
+  }
+  return node;
 }
 
 function logEvent(event) {
-  const li = document.createElement("li");
-  li.innerHTML = `<span>${event.time}</span><strong>${event.action}</strong><span>${event.label}</span><span>${event.score.toFixed(3)}</span>`;
-  el.eventLog.prepend(li);
+  el.eventLog.prepend(h("li", {},
+    h("span", {}, event.time),
+    h("strong", {}, event.action),
+    h("span", {}, event.label),
+    h("span", {}, typeof event.score === "number" ? event.score.toFixed(3) : ""),
+  ));
 }
 
 function drawWaveform(timeData) {
@@ -403,26 +481,107 @@ function handleWorkletMetrics(message) {
   if (message.capture) state.liveCapture = Array.from(message.capture);
 }
 
+/* Show + speak a recommendation, honoring the per-action global cooldown. */
+function fireAction(action, { label, detail, score }) {
+  const now = performance.now();
+  const globalCooldown = Number(el.globalCooldown.value);
+  if (globalCooldown > 0 && now - state.lastActionAt[action] <= globalCooldown) return false;
+  state.lastActionAt[action] = now;
+  setDecision(action);
+  playAdvisoryTone({ action, detail });
+  logEvent({ time: new Date().toLocaleTimeString(), label, action, score });
+  window.clearTimeout(state.decisionResetId);
+  state.decisionResetId = window.setTimeout(() => setDecision("NEUTRAL"), 1500);
+  return true;
+}
+
+function renderDefenseTimers() {
+  if (!el.defenseTimers) return;
+  const now = performance.now();
+  el.defenseTimers.replaceChildren(...[...state.defensiveTimers.values()].map((timer) => {
+    const remaining = Math.max(0, (timer.endsAt - now) / 1000);
+    return h("li", { className: "timer-chip" }, h("strong", {}, timer.spellName), ` ${remaining.toFixed(1)}s`);
+  }));
+  el.defenseTimers.hidden = state.defensiveTimers.size === 0;
+}
+
+function ensureTimerTicker() {
+  if (state.timerTickId || !state.defensiveTimers.size) return;
+  state.timerTickId = window.setInterval(() => {
+    renderDefenseTimers();
+    if (!state.defensiveTimers.size) {
+      window.clearInterval(state.timerTickId);
+      state.timerTickId = 0;
+    }
+  }, 200);
+}
+
+/* Enemy defensive heard: say ATTACK when the buff wears off (cast + duration - lead). */
+function scheduleDefensiveEnd(verdict) {
+  const key = verdict.key || verdict.label;
+  const durationSec = Number(verdict.buffDuration) || 8;
+  const leadSec = Number(el.attackLead.value);
+  const delayMs = Math.max(0, (durationSec - leadSec) * 1000);
+  const existing = state.defensiveTimers.get(key);
+  if (existing) window.clearTimeout(existing.timeoutId);
+
+  const timer = {
+    spellName: verdict.spellName || verdict.label,
+    endsAt: performance.now() + durationSec * 1000,
+    timeoutId: window.setTimeout(() => {
+      state.defensiveTimers.delete(key);
+      renderDefenseTimers();
+      fireAction("PUSH", {
+        label: `${timer.spellName} down`,
+        detail: `${timer.spellName} down`,
+        score: verdict.score,
+      });
+    }, delayMs),
+  };
+  state.defensiveTimers.set(key, timer);
+  logEvent({
+    time: new Date().toLocaleTimeString(),
+    label: `${timer.spellName} up (${durationSec}s)`,
+    action: "WAIT",
+    score: verdict.score,
+  });
+  renderDefenseTimers();
+  ensureTimerTicker();
+}
+
+function clearDefensiveTimers() {
+  for (const timer of state.defensiveTimers.values()) window.clearTimeout(timer.timeoutId);
+  state.defensiveTimers.clear();
+  window.clearInterval(state.timerTickId);
+  state.timerTickId = 0;
+  renderDefenseTimers();
+}
+
 function handleWorkletVerdict(verdict) {
   const now = performance.now();
-  const refractory = Number(el.refractory.value);
-  const globalCooldown = Number(el.globalCooldown.value);
-  const action = normalizeAction(verdict.action);
-  const globalOk = globalCooldown <= 0 || now - state.lastActionAt[action] > globalCooldown;
-  if (now - state.lastHitAt <= refractory || !globalOk) return;
+  // Ignore what the mic hears while we are speaking our own cue.
+  if (now < state.suppressUntil) return;
 
-  state.lastHitAt = now;
-  state.lastActionAt[action] = now;
-  const event = {
-    time: new Date().toLocaleTimeString(),
-    label: verdict.label,
-    action,
-    score: verdict.score,
-  };
-  setDecision(event.action);
-  playAdvisoryTone(event.action);
-  logEvent(event);
-  window.setTimeout(() => setDecision("NEUTRAL"), 900);
+  const key = verdict.key || verdict.label;
+  const refractory = Number(el.refractory.value);
+  if (now - (state.lastHitByCue.get(key) ?? -Infinity) <= refractory) return;
+  state.lastHitByCue.set(key, now);
+
+  const spellName = verdict.spellName || verdict.label;
+  if (verdict.role === "defensive") {
+    scheduleDefensiveEnd(verdict);
+    return;
+  }
+  if (verdict.role === "threat") {
+    fireAction("PULL", { label: verdict.label, detail: spellName, score: verdict.score });
+    return;
+  }
+  if (verdict.role === "cc") {
+    fireAction("PUSH", { label: verdict.label, detail: spellName, score: verdict.score });
+    return;
+  }
+  const action = normalizeAction(verdict.action);
+  fireAction(action, { label: verdict.label, detail: "", score: verdict.score });
 }
 
 function handleWorkletMessage(event) {
@@ -431,14 +590,48 @@ function handleWorkletMessage(event) {
   if (message.type === "verdict") handleWorkletVerdict(message);
 }
 
+/* Keep the phone screen awake while coaching so the browser doesn't suspend audio. */
+async function acquireWakeLock() {
+  if (!("wakeLock" in navigator) || state.wakeLock || document.visibilityState !== "visible") return;
+  try {
+    state.wakeLock = await navigator.wakeLock.request("screen");
+    state.wakeLock.addEventListener("release", () => { state.wakeLock = null; });
+  } catch {
+    state.wakeLock = null;
+  }
+}
+
+function releaseWakeLock() {
+  state.wakeLock?.release().catch(() => {});
+  state.wakeLock = null;
+}
+
+/* Firefox refuses to connect a mic to a context whose rate differs from the device. */
+async function createMicSource(stream) {
+  try {
+    return state.audioContext.createMediaStreamSource(stream);
+  } catch (error) {
+    if (state.audioContext.sampleRate === ANALYSIS_SAMPLE_RATE) {
+      await state.audioContext.close().catch(() => {});
+      state.audioContext = createAudioContext(false);
+      state.advisoryQueue = new AdvisoryAudioQueue(state.audioContext);
+      state.workletReady = false;
+      await ensureWorklet();
+      return state.audioContext.createMediaStreamSource(stream);
+    }
+    throw error;
+  }
+}
+
 async function start() {
   await ensureWorklet();
+  unlockSpeech();
   const stream = await getMicrophoneStream();
   state.source?.disconnect();
   state.workletNode?.disconnect();
   state.muteGain?.disconnect();
 
-  state.source = state.audioContext.createMediaStreamSource(stream);
+  state.source = await createMicSource(stream);
   state.workletNode = new AudioWorkletNode(state.audioContext, "cue-processor");
   state.muteGain = state.audioContext.createGain();
   state.muteGain.gain.value = 0;
@@ -454,7 +647,9 @@ async function start() {
   el.startService.disabled = true;
   el.stopService.disabled = false;
   el.recordLiveCue.disabled = false;
+  document.body.classList.add("running");
   setService("Running");
+  acquireWakeLock();
 }
 
 function stop() {
@@ -466,6 +661,10 @@ function stop() {
   state.source = null;
   state.liveCapture = [];
   state.advisoryQueue?.clear();
+  state.lastHitByCue.clear();
+  clearDefensiveTimers();
+  releaseWakeLock();
+  document.body.classList.remove("running");
   el.startService.disabled = false;
   el.stopService.disabled = true;
   el.recordLiveCue.disabled = true;
@@ -492,21 +691,21 @@ function refreshCueUI() {
   const cues = state.cues.filter((cue) => !filter || cue.label.toLowerCase().includes(filter));
   el.libraryEmpty.hidden = state.cues.length > 0;
   el.cueLibrary.replaceChildren(...cues.map((cue) => {
-    const li = document.createElement("li");
-    li.className = "cue-item";
     const meta = cue.metadata?.spellName ? ` · ${cue.metadata.spellName}` : "";
-    li.innerHTML = `
-      <div class="cue-main">
-        <strong>${cue.label}</strong>
-        <span class="action-pill ${cue.action.toLowerCase()}">${cue.action}</span>
-        <span class="subtle">${cue.source || "unknown"}${meta}</span>
-      </div>
-      <div class="cue-actions">
-        <button type="button" data-action="play" data-id="${cue.id}">Play</button>
-        <button type="button" data-action="label" data-id="${cue.id}">Relabel</button>
-        <button type="button" data-action="delete" data-id="${cue.id}">Delete</button>
-      </div>`;
-    return li;
+    const role = cue.metadata?.role ? ` · ${cue.metadata.role}` : "";
+    const button = (action, text) => h("button", { type: "button", dataset: { action, id: cue.id } }, text);
+    return h("li", { className: "cue-item" },
+      h("div", { className: "cue-main" },
+        h("strong", {}, cue.label),
+        h("span", { className: `action-pill ${cue.action.toLowerCase()}` }, cue.action),
+        h("span", { className: "subtle" }, `${cue.source || "unknown"}${meta}${role}`),
+      ),
+      h("div", { className: "cue-actions" },
+        button("play", "Play"),
+        button("label", "Relabel"),
+        button("delete", "Delete"),
+      ),
+    );
   }));
   updateControlStates();
 }
@@ -560,12 +759,16 @@ function exportFingerprints() {
   URL.revokeObjectURL(url);
 }
 
-async function importFingerprints(file) {
-  const payload = JSON.parse(await file.text());
-  const cues = payload.cues || payload;
-  if (!Array.isArray(cues)) return;
+/* Adds cues from an exported/preset payload; skips preset cues already loaded. Returns count added. */
+function importFingerprintPayload(payload) {
+  const cues = payload?.cues || payload;
+  if (!Array.isArray(cues)) return 0;
+  const loadedPresetIds = new Set(state.cues.map((cue) => cue.metadata?.presetId).filter(Boolean));
+  let added = 0;
   for (const entry of cues) {
     if (!entry.features?.length) continue;
+    const presetId = entry.metadata?.presetId;
+    if (presetId && loadedPresetIds.has(presetId)) continue;
     state.cues.push({
       id: cueId(),
       label: entry.label || "Imported cue",
@@ -575,9 +778,25 @@ async function importFingerprints(file) {
       source: entry.source || "import",
       createdAt: Date.now(),
     });
+    added += 1;
   }
   refreshCueUI();
   syncWorkletCues();
+  return added;
+}
+
+async function importFingerprints(file) {
+  importFingerprintPayload(JSON.parse(await file.text()));
+}
+
+async function loadWowheadPreset() {
+  const response = await fetch(PRESET_URL, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`Preset unavailable (HTTP ${response.status})`);
+  const payload = await response.json();
+  const added = importFingerprintPayload(payload);
+  const spells = new Set(state.cues.map((cue) => cue.metadata?.spellId).filter(Boolean)).size;
+  if (el.libraryStatus) el.libraryStatus.textContent = `Wowhead preset: ${spells} spells loaded (+${added} cues)`;
+  return added;
 }
 
 async function openRecordDialog() {
@@ -589,8 +808,9 @@ async function openRecordDialog() {
 }
 
 async function saveLiveRecording() {
-  const samples = Float32Array.from(state.liveCapture.slice(-state.audioContext.sampleRate * 1.2));
-  const buffer = state.audioContext.createBuffer(1, samples.length, state.audioContext.sampleRate);
+  // The worklet's capture ring is always at the analysis rate, whatever the context rate is.
+  const samples = Float32Array.from(state.liveCapture.slice(-Math.round(ANALYSIS_SAMPLE_RATE * 1.2)));
+  const buffer = state.audioContext.createBuffer(1, samples.length, ANALYSIS_SAMPLE_RATE);
   buffer.copyToChannel(samples, 0);
   const features = await cueFeaturesFromBuffer(buffer);
   const blob = bufferToWavBlob(buffer);
@@ -795,20 +1015,19 @@ function renderProposals() {
   el.proposalCount.textContent = `${proposals.length} proposals`;
   el.proposalEmpty.hidden = proposals.length > 0;
   el.proposalList.replaceChildren(...proposals.map((proposal) => {
-    const li = document.createElement("li");
-    li.className = "proposal-item";
-    li.innerHTML = `
-      <div>
-        <strong>${proposal.label}</strong>
-        <span class="subtle">${proposal.start.toFixed(2)}s – ${proposal.end.toFixed(2)}s</span>
-        <span class="subtle">${proposal.notes || ""}</span>
-      </div>
-      <div class="cue-actions">
-        <button type="button" data-proposal="play" data-id="${proposal.id}">Play</button>
-        <button type="button" data-proposal="review" data-id="${proposal.id}">Review</button>
-        <button type="button" data-proposal="discard" data-id="${proposal.id}">Discard</button>
-      </div>`;
-    return li;
+    const button = (kind, text) => h("button", { type: "button", dataset: { proposal: kind, id: proposal.id } }, text);
+    return h("li", { className: "proposal-item" },
+      h("div", {},
+        h("strong", {}, proposal.label),
+        h("span", { className: "subtle" }, `${proposal.start.toFixed(2)}s – ${proposal.end.toFixed(2)}s`),
+        h("span", { className: "subtle" }, proposal.notes || ""),
+      ),
+      h("div", { className: "cue-actions" },
+        button("play", "Play"),
+        button("review", "Review"),
+        button("discard", "Discard"),
+      ),
+    );
   }));
 }
 
@@ -894,7 +1113,10 @@ function scrollToVisualizers() {
 
 async function beginFromHero() {
   activateTab("coach");
+  unlockSpeech();
   try {
+    await ensureAudioContext();
+    if (!state.cues.length) await loadWowheadPreset().catch(() => {});
     if (!state.microphoneReady) await chooseMicrophone();
     if (!el.startService.disabled) await start();
   } catch {
@@ -934,6 +1156,15 @@ el.minMatch.addEventListener("input", () => {
   syncWorkletConfig();
 });
 el.refractory.addEventListener("input", () => { el.refractoryValue.textContent = `${el.refractory.value} ms`; });
+el.attackLead.addEventListener("input", () => { el.attackLeadValue.textContent = `${Number(el.attackLead.value).toFixed(1)} s`; });
+el.loadPreset.addEventListener("click", () => {
+  loadWowheadPreset().catch((error) => {
+    el.libraryStatus.textContent = error.message;
+  });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.workletNode) acquireWakeLock();
+});
 el.globalCooldown.addEventListener("input", () => { el.globalCooldownValue.textContent = `${el.globalCooldown.value} ms`; });
 el.startService.addEventListener("click", start);
 el.stopService.addEventListener("click", stop);

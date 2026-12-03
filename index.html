@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0c1113">
     <title>Solo Shuffle Audio Coach</title>
     <link rel="stylesheet" href="./styles.css">
   </head>
@@ -13,26 +14,26 @@
           <p class="hero-eyebrow">Solo Shuffle Audio Coach · Midnight Arena</p>
           <h1>Hear the moment.<br><span class="hero-accent">Hit 2400.</span></h1>
           <p class="hero-lead">
-            At high MMR, rounds are decided in seconds — trinkets, CC chains, and wincon windows you
-            <em>heard</em> but reacted to a beat late. This coach listens through your microphone, matches
-            arena audio against <strong>your</strong> labeled cues, and calls <strong>PUSH</strong> or
-            <strong>PULL</strong> so you train faster reactions without automating a single input.
+            Open this page on your <strong>phone</strong>, set it next to your PC speakers, and press Start.
+            When an enemy pops a big offensive cooldown, it says <strong>“Run”</strong>. When an enemy
+            defensive wears off, it says <strong>“Attack”</strong>. It only listens and talks, so you get
+            faster reactions without automating a single input.
           </p>
           <div class="hero-cta-row">
             <button id="heroStart" type="button" class="primary hero-cta">Start Live Coach</button>
             <a class="hero-secondary" href="#how-it-works">How it works</a>
           </div>
           <div class="hero-pills">
-            <span class="pill push">PUSH — commit pressure</span>
-            <span class="pill pull">PULL — reset &amp; kite</span>
-            <span class="pill neutral">NEUTRAL — hold</span>
+            <span class="pill pull">“Run” — enemy burst is up</span>
+            <span class="pill push">“Attack” — their defensive is down</span>
+            <span class="pill neutral">Silence — nothing to call</span>
           </div>
         </div>
         <aside class="hero-aside">
           <h2 class="hero-aside-title">The 2400 difference</h2>
           <ul class="hero-list">
             <li><strong>Timing beats theory.</strong> Shuffle is about recognizing audible cooldowns and CC before you see the UI flash.</li>
-            <li><strong>Your library, your habits.</strong> Import fingerprints from VODs, combat logs, or mic recordings — only cues you trust.</li>
+            <li><strong>Ships with retail spell sounds.</strong> A built-in library covers the major offensive and defensive cooldowns of every class (Midnight), and you can add your own cues.</li>
             <li><strong>Human-only.</strong> Advisory tones and on-screen calls. No bots, memory reads, or hidden state.</li>
           </ul>
         </aside>
@@ -41,18 +42,18 @@
       <section id="how-it-works" class="how-it-works">
         <article class="how-card panel">
           <span class="how-step">1</span>
-          <h2>Build cue fingerprints</h2>
-          <p>Label short audio clips from arena VODs, Analysis Sessions, or live mic captures. Map sounds to PUSH, PULL, or NEUTRAL.</p>
+          <h2>Phone next to the speakers</h2>
+          <p>Play the game through your PC speakers rather than headphones, so the phone can hear it. Use the phone's speaker or one earbud for the calls.</p>
         </article>
         <article class="how-card panel">
           <span class="how-step">2</span>
-          <h2>Choose your microphone</h2>
-          <p>Grant mic access and point it at your speakers or open headphones. The coach hears room audio — no loopback hacks.</p>
+          <h2>Tap Start</h2>
+          <p>Allow microphone access. The spell library loads automatically, and the screen stays awake while the coach is running.</p>
         </article>
         <article class="how-card panel">
           <span class="how-step">3</span>
-          <h2>Run Live Coach</h2>
-          <p>An AudioWorklet analyzes every frame, posts verdicts to the main thread, and queues advisory tones when a cue matches.</p>
+          <h2>Listen for the call</h2>
+          <p>“Run” comes as soon as enemy burst is heard. After a defensive like Ice Block, a countdown starts and you hear “Attack” as it ends.</p>
         </article>
       </section>
 
@@ -104,17 +105,24 @@
               <button id="stopService" disabled>Stop</button>
             </div>
             <button id="recordLiveCue" disabled>Record Example from Live</button>
-            <label class="toggle"><input id="playTone" type="checkbox" checked> Advisory audio queue (PUSH / PULL tones)</label>
+            <div class="row">
+              <label>Attack lead<input id="attackLead" type="range" min="0" max="2" step="0.1" value="0.5"></label>
+              <output id="attackLeadValue">0.5 s</output>
+            </div>
+            <label class="toggle"><input id="playTone" type="checkbox" checked> Audio calls (Run / Attack)</label>
+            <label class="toggle"><input id="speakCues" type="checkbox" checked> Spoken words (off = tones)</label>
+            <label class="toggle"><input id="speakSpellName" type="checkbox"> Also say the spell name</label>
             <div class="notice mic-help">
               <strong>Microphone only:</strong> Click <em>Choose Microphone</em> to grant browser access and lock input to a physical mic. Virtual loopback devices (BlackHole, VB-Cable, Stereo Mix, etc.) are excluded.
             </div>
             <div class="notice">
-              Load only audio clips and labels you are allowed to use. Fingerprints store derived features, never raw copyrighted audio.
+              Load only audio clips and labels you are allowed to use. Fingerprints store derived features only; the app never uploads your audio.
             </div>
           </aside>
 
           <section class="panel readout">
             <div id="decision" class="decision neutral">NEUTRAL</div>
+            <ul id="defenseTimers" class="defense-timers" aria-label="Enemy defensives active" hidden></ul>
             <div id="visualizers" class="visualizers">
               <div class="viz-card">
                 <span class="label">Waveform</span>
@@ -144,9 +152,11 @@
             <h2>Cue Library</h2>
             <p class="subtle">Manage labeled examples. Export fingerprints (features + labels only) for backup or sharing.</p>
             <div class="button-row">
+              <button id="loadPreset" class="primary">Load Wowhead preset</button>
               <button id="exportFingerprints">Export Fingerprints</button>
               <label class="file-button">Import Fingerprints<input id="importFingerprints" type="file" accept="application/json,.json" hidden></label>
             </div>
+            <p id="libraryStatus" class="subtle" aria-live="polite"></p>
             <label>Filter<input id="libraryFilter" type="search" placeholder="Search labels…"></label>
           </aside>
           <section class="panel library-list-wrap">
