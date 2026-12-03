@@ -27,10 +27,17 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Stage static site (exclude committed Wowhead clips and dev files)
+        run: |
+          mkdir -p _site
+          rsync -a ./ _site/ \
+            --exclude .git --exclude .github --exclude _site \
+            --exclude training/sounds --exclude tests --exclude node_modules
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
