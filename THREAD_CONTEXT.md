@@ -199,3 +199,33 @@ Make recommendations trustworthy enough for a real arena session:
 3. `localStorage` persistence for cue library
 4. One new e2e test: mocked mic → live verdict
 5. Unit tests for combat-log parser (5–10 fixture lines)
+## VOD Detection Test (2026-12-02)
+
+Tool: `training/detect-vod.mjs` uses `training/lib/live-matcher.mjs`, an exact
+offline replica of the worklet's matching plus the app's call policy.
+- Scan mode prints every call the phone would make, with YouTube timestamp links.
+- `--inject` mixes held-out Wowhead clips into real VOD audio at known times and
+  SNRs to measure recall.
+
+Four Midnight arena VODs (Monk 3v3, Frost Mage, BM Hunter, Arms Warrior):
+
+| Threshold | Phone calls on plain VODs | Injection recall @ +6 dB | False alarms (clean) |
+|-----------|---------------------------|--------------------------|----------------------|
+| 0.86 (default) | 38–70 / min | 33–35% | 135–147 / min (raw verdicts) |
+| 0.93 | 10–20 / min | 13–18% | 20–24 / min |
+| 0.96 | 1–4 / min | 5–8% | 2–3 / min |
+
+Even single-clip spells whose exact clip is in the library ("seen") were only
+found 20–40% of the time at +6 dB. Commonly confused pairs:
+- Blessing of Protection ↔ Divine Shield. Wowhead lists the same sound kit for
+  both.
+- Life Cocoon → Combustion or Cyclone.
+- The Hunt → Combustion.
+
+**Conclusion:** the current matcher (an 18-band mean-centred mel cosine over a
+prefix) is not usable on real arena audio. No threshold gives useful recall
+without constant false calls. Broadband game noise and commentary look
+spectrally similar to many spell sounds. Next step: replace it with
+landmark/peak-pair audio fingerprinting. Spell sounds are fixed samples
+replayed verbatim, which suits that technique. Re-run `detect-vod.mjs --inject`
+to compare.
