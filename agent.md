@@ -70,6 +70,7 @@ commit unless the user explicitly asks to hold changes local.
 |------|---------|
 | `app.js` | Main thread UI, advisory audio queue, worklet wiring, session workflow |
 | `cue-processor.js` | `AudioWorkletProcessor` live analysis in `process()` |
+| `docs/detection-testing.md` | Detection test method, results, reproduction commands |
 | `landmark.js` | Landmark (peak-pair hash) fingerprinting + live matcher, shared by app and training |
 | `audio-dsp.js` | FFT used by `landmark.js` |
 | `combat-log.js` | WoW combat log parser and timeline alignment helpers |

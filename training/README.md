@@ -139,6 +139,8 @@ phone companion loads when you tap **Start**.
 
 ## Testing detection on arena VODs
 
+Method and results: `docs/detection-testing.md`.
+
 `training/detect-vod.mjs` runs the phone's landmark matcher (`landmark.js`)
 over recorded audio.
 
@@ -151,6 +153,9 @@ node training/detect-vod.mjs --inject training/downloads/<id>.webm
 #   --room       simulate laptop speaker + room reverb + phone mic noise/clock drift
 #   --holdout    remove each injected clip's own fingerprint (unknown-variant test)
 #   --min-matches=8
+
+# Independent waveform check of detections (no landmarks involved)
+node training/verify-xcorr.mjs <audio> <startSec> <endSec> '[{"t":24208,"spellId":1719,"spell":"Recklessness","m":21}]'
 ```
 
 Tuning: `LANDMARK_OVERRIDES='{"pairMaxDt":25}'` overrides `LANDMARK` settings

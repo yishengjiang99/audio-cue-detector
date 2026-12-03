@@ -251,7 +251,8 @@ normalized to `PUSH` and `PULL`.
 - Stereo/position metadata is supplementary and approximate.
 - Offline-capable after the page loads; no server required for normal use.
 
-See `THREAD_CONTEXT.md` for the full gap assessment and prioritized roadmap.
+See `THREAD_CONTEXT.md` for the full gap assessment and prioritized roadmap,
+and `docs/detection-testing.md` for how detection was tested and the results.
 
 ## Development
 
