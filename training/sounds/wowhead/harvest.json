@@ -1,0 +1,2285 @@
+{
+  "version": 1,
+  "game": "retail",
+  "spells": {
+    "118": {
+      "spellId": 118,
+      "name": "Polymorph",
+      "pageTitle": "Polymorph",
+      "url": "https://www.wowhead.com/spell=118",
+      "removed": false,
+      "duration": 60,
+      "durationText": "1 minute",
+      "cooldown": null,
+      "cooldownText": "n/a",
+      "harvestedAt": "2026-12-03T01:38:30.522Z",
+      "files": [
+        {
+          "soundKitId": 350300,
+          "kitName": "PreCastMageLow",
+          "category": "precast",
+          "fileId": 568938,
+          "title": "PreCastMageLow",
+          "url": "https://wow.zamimg.com/sound-ids/live/esmx/106/568938/PreCastMageLow.ogg",
+          "localPath": "sounds/wowhead/118/350300-568938.ogg"
+        },
+        {
+          "soundKitId": 350301,
+          "kitName": "ShadowCast",
+          "category": "cast",
+          "fileId": 569766,
+          "title": "ShadowCast",
+          "url": "https://wow.zamimg.com/sound-ids/live/esmx/166/569766/ShadowCast.ogg",
+          "localPath": "sounds/wowhead/118/350301-569766.ogg"
+        },
+        {
+          "soundKitId": 350302,
+          "kitName": "PolyMorphTarget",
+          "category": "other",
+          "fileId": 569526,
+          "title": "PolyMorphTarget",
+          "url": "https://wow.zamimg.com/sound-ids/live/esmx/182/569526/PolyMorphTarget.ogg",
+          "localPath": "sounds/wowhead/118/350302-569526.ogg"
+        }
+      ]
+    },
+    "642": {
+      "spellId": 642,
+      "name": "Divine Shield",
+      "pageTitle": "Divine Shield",
+      "url": "https://www.wowhead.com/spell=642",
+      "removed": false,
+      "duration": 8,
+      "durationText": "8 seconds",
+      "cooldown": 300,
+      "cooldownText": "5 minutes",
+      "harvestedAt": "2026-12-03T01:24:35.439Z",
+      "files": [
+        {
+          "soundKitId": 350395,
+          "kitName": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "category": "cast",
+          "fileId": 1267362,
+          "title": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/162/1267362/Spell_PA_DivineShield_Revamp_Cast_01.ogg",
+          "localPath": "sounds/wowhead/642/350395-1267362.ogg"
+        },
+        {
+          "soundKitId": 350395,
+          "kitName": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "category": "cast",
+          "fileId": 1267363,
+          "title": "Spell_PA_DivineShield_Revamp_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/163/1267363/Spell_PA_DivineShield_Revamp_Cast_02.ogg",
+          "localPath": "sounds/wowhead/642/350395-1267363.ogg"
+        },
+        {
+          "soundKitId": 350395,
+          "kitName": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "category": "cast",
+          "fileId": 1267364,
+          "title": "Spell_PA_DivineShield_Revamp_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/164/1267364/Spell_PA_DivineShield_Revamp_Cast_03.ogg",
+          "localPath": "sounds/wowhead/642/350395-1267364.ogg"
+        },
+        {
+          "soundKitId": 350398,
+          "kitName": "DivineShield",
+          "category": "other",
+          "fileId": 569738,
+          "title": "DivineShield",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/138/569738/DivineShield.ogg",
+          "localPath": "sounds/wowhead/642/350398-569738.ogg"
+        },
+        {
+          "soundKitId": 350405,
+          "kitName": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 2818300,
+          "title": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/252/2818300/SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01.ogg",
+          "localPath": "sounds/wowhead/642/350405-2818300.ogg"
+        },
+        {
+          "soundKitId": 350405,
+          "kitName": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 2818301,
+          "title": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/253/2818301/SPELL_PA_Revamp_Holy_Shock_Heal_Impact_02.ogg",
+          "localPath": "sounds/wowhead/642/350405-2818301.ogg"
+        },
+        {
+          "soundKitId": 350405,
+          "kitName": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 2818302,
+          "title": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/eses/254/2818302/SPELL_PA_Revamp_Holy_Shock_Heal_Impact_03.ogg",
+          "localPath": "sounds/wowhead/642/350405-2818302.ogg"
+        }
+      ]
+    },
+    "1022": {
+      "spellId": 1022,
+      "name": "Blessing of Protection",
+      "pageTitle": "Blessing of Protection",
+      "url": "https://www.wowhead.com/spell=1022",
+      "removed": false,
+      "duration": 10,
+      "durationText": "10 seconds",
+      "cooldown": 1.5,
+      "cooldownText": "1.5 seconds",
+      "harvestedAt": "2026-12-03T01:25:02.859Z",
+      "files": [
+        {
+          "soundKitId": 53927,
+          "kitName": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "category": "cast",
+          "fileId": 1267362,
+          "title": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/162/1267362/Spell_PA_DivineShield_Revamp_Cast_01.ogg",
+          "localPath": "sounds/wowhead/1022/53927-1267362.ogg"
+        },
+        {
+          "soundKitId": 53927,
+          "kitName": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "category": "cast",
+          "fileId": 1267363,
+          "title": "Spell_PA_DivineShield_Revamp_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/163/1267363/Spell_PA_DivineShield_Revamp_Cast_02.ogg",
+          "localPath": "sounds/wowhead/1022/53927-1267363.ogg"
+        },
+        {
+          "soundKitId": 53927,
+          "kitName": "Spell_PA_DivineShield_Revamp_Cast_01",
+          "category": "cast",
+          "fileId": 1267364,
+          "title": "Spell_PA_DivineShield_Revamp_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/164/1267364/Spell_PA_DivineShield_Revamp_Cast_03.ogg",
+          "localPath": "sounds/wowhead/1022/53927-1267364.ogg"
+        },
+        {
+          "soundKitId": 99304,
+          "kitName": "SPELL_PA_Revamp_BlessingOfProtection_Cast_01",
+          "category": "cast",
+          "fileId": 1888307,
+          "title": "SPELL_PA_Revamp_BlessingOfProtection_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/51/1888307/SPELL_PA_Revamp_BlessingOfProtection_Cast_01.ogg",
+          "localPath": "sounds/wowhead/1022/99304-1888307.ogg"
+        },
+        {
+          "soundKitId": 211068,
+          "kitName": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 2818300,
+          "title": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/252/2818300/SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01.ogg",
+          "localPath": "sounds/wowhead/1022/211068-2818300.ogg"
+        },
+        {
+          "soundKitId": 211068,
+          "kitName": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 2818301,
+          "title": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/253/2818301/SPELL_PA_Revamp_Holy_Shock_Heal_Impact_02.ogg",
+          "localPath": "sounds/wowhead/1022/211068-2818301.ogg"
+        },
+        {
+          "soundKitId": 211068,
+          "kitName": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 2818302,
+          "title": "SPELL_PA_Revamp_Holy_Shock_Heal_Impact_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/254/2818302/SPELL_PA_Revamp_Holy_Shock_Heal_Impact_03.ogg",
+          "localPath": "sounds/wowhead/1022/211068-2818302.ogg"
+        },
+        {
+          "soundKitId": 349151,
+          "kitName": "FX_Holy_Magic_Cast_Small_01",
+          "category": "cast",
+          "fileId": 2066675,
+          "title": "FX_Holy_Magic_Cast_Small_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/243/2066675/FX_Holy_Magic_Cast_Small_01.ogg",
+          "localPath": "sounds/wowhead/1022/349151-2066675.ogg"
+        }
+      ]
+    },
+    "1122": {
+      "spellId": 1122,
+      "name": "Summon Infernal",
+      "pageTitle": "Summon Infernal",
+      "url": "https://www.wowhead.com/spell=1122",
+      "removed": false,
+      "duration": 0.25,
+      "durationText": "250 milliseconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:32:19.942Z",
+      "files": [
+        {
+          "soundKitId": 72376,
+          "kitName": "Spell_WL_Revamp_Summon_Infernal_Impact_01",
+          "category": "impact",
+          "fileId": 2068353,
+          "title": "Spell_WL_Revamp_Summon_Infernal_Impact_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/129/2068353/Spell_WL_Revamp_Summon_Infernal_Impact_01.ogg",
+          "localPath": "sounds/wowhead/1122/72376-2068353.ogg"
+        },
+        {
+          "soundKitId": 72376,
+          "kitName": "Spell_WL_Revamp_Summon_Infernal_Impact_01",
+          "category": "impact",
+          "fileId": 2068354,
+          "title": "Spell_WL_Revamp_Summon_Infernal_Impact_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/130/2068354/Spell_WL_Revamp_Summon_Infernal_Impact_02.ogg",
+          "localPath": "sounds/wowhead/1122/72376-2068354.ogg"
+        },
+        {
+          "soundKitId": 72376,
+          "kitName": "Spell_WL_Revamp_Summon_Infernal_Impact_01",
+          "category": "impact",
+          "fileId": 2068355,
+          "title": "Spell_WL_Revamp_Summon_Infernal_Impact_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/131/2068355/Spell_WL_Revamp_Summon_Infernal_Impact_03.ogg",
+          "localPath": "sounds/wowhead/1122/72376-2068355.ogg"
+        },
+        {
+          "soundKitId": 113354,
+          "kitName": "Spell_WL_Revamp_Summon_Infernal_Whoosh_01",
+          "category": "other",
+          "fileId": 2068356,
+          "title": "Spell_WL_Revamp_Summon_Infernal_Whoosh_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/132/2068356/Spell_WL_Revamp_Summon_Infernal_Whoosh_01.ogg",
+          "localPath": "sounds/wowhead/1122/113354-2068356.ogg"
+        },
+        {
+          "soundKitId": 113354,
+          "kitName": "Spell_WL_Revamp_Summon_Infernal_Whoosh_01",
+          "category": "other",
+          "fileId": 2068357,
+          "title": "Spell_WL_Revamp_Summon_Infernal_Whoosh_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/133/2068357/Spell_WL_Revamp_Summon_Infernal_Whoosh_02.ogg",
+          "localPath": "sounds/wowhead/1122/113354-2068357.ogg"
+        },
+        {
+          "soundKitId": 113354,
+          "kitName": "Spell_WL_Revamp_Summon_Infernal_Whoosh_01",
+          "category": "other",
+          "fileId": 2068358,
+          "title": "Spell_WL_Revamp_Summon_Infernal_Whoosh_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/134/2068358/Spell_WL_Revamp_Summon_Infernal_Whoosh_03.ogg",
+          "localPath": "sounds/wowhead/1122/113354-2068358.ogg"
+        },
+        {
+          "soundKitId": 113375,
+          "kitName": "Spell_PR_Revamp_Shadow_Crash_Cast_01",
+          "category": "cast",
+          "fileId": 1716530,
+          "title": "Spell_PR_Revamp_Shadow_Crash_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/50/1716530/Spell_PR_Revamp_Shadow_Crash_Cast_01.ogg",
+          "localPath": "sounds/wowhead/1122/113375-1716530.ogg"
+        },
+        {
+          "soundKitId": 113375,
+          "kitName": "Spell_PR_Revamp_Shadow_Crash_Cast_01",
+          "category": "cast",
+          "fileId": 1716531,
+          "title": "Spell_PR_Revamp_Shadow_Crash_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/51/1716531/Spell_PR_Revamp_Shadow_Crash_Cast_02.ogg",
+          "localPath": "sounds/wowhead/1122/113375-1716531.ogg"
+        }
+      ]
+    },
+    "1719": {
+      "spellId": 1719,
+      "name": "Recklessness",
+      "pageTitle": "Recklessness",
+      "url": "https://www.wowhead.com/spell=1719",
+      "removed": false,
+      "duration": 12,
+      "durationText": "12 seconds",
+      "cooldown": 90,
+      "cooldownText": "1.5 minutes",
+      "harvestedAt": "2026-12-03T01:23:14.233Z",
+      "files": [
+        {
+          "soundKitId": 40996,
+          "kitName": "SPELL_WR_GladiatorStance_Cast",
+          "category": "cast",
+          "fileId": 973174,
+          "title": "SPELL_WR_GladiatorStance_Cast",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/118/973174/SPELL_WR_GladiatorStance_Cast.ogg",
+          "localPath": "sounds/wowhead/1719/40996-973174.ogg"
+        },
+        {
+          "soundKitId": 57977,
+          "kitName": "Spell_WR_Recklessness_Cast_Revamp_01",
+          "category": "cast",
+          "fileId": 1337826,
+          "title": "Spell_WR_Recklessness_Cast_Revamp_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/226/1337826/Spell_WR_Recklessness_Cast_Revamp_01.ogg",
+          "localPath": "sounds/wowhead/1719/57977-1337826.ogg"
+        },
+        {
+          "soundKitId": 57977,
+          "kitName": "Spell_WR_Recklessness_Cast_Revamp_01",
+          "category": "cast",
+          "fileId": 1337827,
+          "title": "Spell_WR_Recklessness_Cast_Revamp_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/227/1337827/Spell_WR_Recklessness_Cast_Revamp_02.ogg",
+          "localPath": "sounds/wowhead/1719/57977-1337827.ogg"
+        },
+        {
+          "soundKitId": 57977,
+          "kitName": "Spell_WR_Recklessness_Cast_Revamp_01",
+          "category": "cast",
+          "fileId": 1337828,
+          "title": "Spell_WR_Recklessness_Cast_Revamp_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/228/1337828/Spell_WR_Recklessness_Cast_Revamp_03.ogg",
+          "localPath": "sounds/wowhead/1719/57977-1337828.ogg"
+        }
+      ]
+    },
+    "5782": {
+      "spellId": 5782,
+      "name": "Fear",
+      "pageTitle": "Fear",
+      "url": "https://www.wowhead.com/spell=5782",
+      "removed": false,
+      "duration": null,
+      "durationText": "n/a",
+      "cooldown": null,
+      "cooldownText": "n/a",
+      "harvestedAt": "2026-12-03T01:39:23.652Z",
+      "files": [
+        {
+          "soundKitId": 113331,
+          "kitName": "Spell_WL_Revamp_Shadow_Fear_Cast_01",
+          "category": "cast",
+          "fileId": 2068324,
+          "title": "Spell_WL_Revamp_Shadow_Fear_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/100/2068324/Spell_WL_Revamp_Shadow_Fear_Cast_01.ogg",
+          "localPath": "sounds/wowhead/5782/113331-2068324.ogg"
+        },
+        {
+          "soundKitId": 113331,
+          "kitName": "Spell_WL_Revamp_Shadow_Fear_Cast_01",
+          "category": "cast",
+          "fileId": 2068325,
+          "title": "Spell_WL_Revamp_Shadow_Fear_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/101/2068325/Spell_WL_Revamp_Shadow_Fear_Cast_03.ogg",
+          "localPath": "sounds/wowhead/5782/113331-2068325.ogg"
+        },
+        {
+          "soundKitId": 113331,
+          "kitName": "Spell_WL_Revamp_Shadow_Fear_Cast_01",
+          "category": "cast",
+          "fileId": 2068326,
+          "title": "Spell_WL_Revamp_Shadow_Fear_Cast_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/102/2068326/Spell_WL_Revamp_Shadow_Fear_Cast_04.ogg",
+          "localPath": "sounds/wowhead/5782/113331-2068326.ogg"
+        },
+        {
+          "soundKitId": 113331,
+          "kitName": "Spell_WL_Revamp_Shadow_Fear_Cast_01",
+          "category": "cast",
+          "fileId": 2068327,
+          "title": "Spell_WL_Revamp_Shadow_Fear_Cast_05",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/103/2068327/Spell_WL_Revamp_Shadow_Fear_Cast_05.ogg",
+          "localPath": "sounds/wowhead/5782/113331-2068327.ogg"
+        },
+        {
+          "soundKitId": 113335,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Precast_01",
+          "category": "precast",
+          "fileId": 2068270,
+          "title": "Spell_WL_Revamp_ChaosBolt_Precast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/46/2068270/Spell_WL_Revamp_ChaosBolt_Precast_01.ogg",
+          "localPath": "sounds/wowhead/5782/113335-2068270.ogg"
+        },
+        {
+          "soundKitId": 113335,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Precast_01",
+          "category": "precast",
+          "fileId": 2068271,
+          "title": "Spell_WL_Revamp_ChaosBolt_Precast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/47/2068271/Spell_WL_Revamp_ChaosBolt_Precast_02.ogg",
+          "localPath": "sounds/wowhead/5782/113335-2068271.ogg"
+        },
+        {
+          "soundKitId": 113335,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Precast_01",
+          "category": "precast",
+          "fileId": 2068272,
+          "title": "Spell_WL_Revamp_ChaosBolt_Precast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/48/2068272/Spell_WL_Revamp_ChaosBolt_Precast_03.ogg",
+          "localPath": "sounds/wowhead/5782/113335-2068272.ogg"
+        }
+      ]
+    },
+    "10060": {
+      "spellId": 10060,
+      "name": "Power Infusion",
+      "pageTitle": "Power Infusion",
+      "url": "https://www.wowhead.com/spell=10060",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:28:00.310Z",
+      "files": [
+        {
+          "soundKitId": 170678,
+          "kitName": "SPELL_PR_Revamp_Power_Infusion_Cast_01",
+          "category": "cast",
+          "fileId": 1711460,
+          "title": "SPELL_PR_Revamp_Power_Infusion_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/frfr/100/1711460/SPELL_PR_Revamp_Power_Infusion_Cast_01.ogg",
+          "localPath": "sounds/wowhead/10060/170678-1711460.ogg"
+        },
+        {
+          "soundKitId": 170679,
+          "kitName": "Spell_PA_HolyWrath_Cast_03",
+          "category": "cast",
+          "fileId": 1377112,
+          "title": "Spell_PA_HolyWrath_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/frfr/88/1377112/Spell_PA_HolyWrath_Cast_03.ogg",
+          "localPath": "sounds/wowhead/10060/170679-1377112.ogg"
+        },
+        {
+          "soundKitId": 170679,
+          "kitName": "Spell_PA_HolyWrath_Cast_03",
+          "category": "cast",
+          "fileId": 1377113,
+          "title": "Spell_PA_HolyWrath_Cast_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/frfr/89/1377113/Spell_PA_HolyWrath_Cast_04.ogg",
+          "localPath": "sounds/wowhead/10060/170679-1377113.ogg"
+        },
+        {
+          "soundKitId": 170679,
+          "kitName": "Spell_PA_HolyWrath_Cast_03",
+          "category": "cast",
+          "fileId": 1377114,
+          "title": "Spell_PA_HolyWrath_Cast_05",
+          "url": "https://wow.zamimg.com/sound-ids/live/frfr/90/1377114/Spell_PA_HolyWrath_Cast_05.ogg",
+          "localPath": "sounds/wowhead/10060/170679-1377114.ogg"
+        },
+        {
+          "soundKitId": 170679,
+          "kitName": "Spell_PA_HolyWrath_Cast_03",
+          "category": "cast",
+          "fileId": 1377115,
+          "title": "Spell_PA_HolyWrath_Cast_06",
+          "url": "https://wow.zamimg.com/sound-ids/live/frfr/91/1377115/Spell_PA_HolyWrath_Cast_06.ogg",
+          "localPath": "sounds/wowhead/10060/170679-1377115.ogg"
+        }
+      ]
+    },
+    "12472": {
+      "spellId": 12472,
+      "name": "Icy Veins",
+      "pageTitle": "Icy Veins",
+      "url": "https://www.wowhead.com/spell=12472",
+      "removed": false,
+      "duration": 25,
+      "durationText": "25 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:31:28.621Z",
+      "files": [
+        {
+          "soundKitId": 63972,
+          "kitName": "SPELL_MA_Revamp_IcyVeins_Cast_01",
+          "category": "cast",
+          "fileId": 1684096,
+          "title": "SPELL_MA_Revamp_IcyVeins_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/128/1684096/SPELL_MA_Revamp_IcyVeins_Cast_01.ogg",
+          "localPath": "sounds/wowhead/12472/63972-1684096.ogg"
+        },
+        {
+          "soundKitId": 85992,
+          "kitName": "SPELL_MA_Revamp_Icy_Veins_State_01",
+          "category": "state",
+          "fileId": 1684094,
+          "title": "SPELL_MA_Revamp_Icy_Veins_State_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/126/1684094/SPELL_MA_Revamp_Icy_Veins_State_01.ogg",
+          "localPath": "sounds/wowhead/12472/85992-1684094.ogg"
+        },
+        {
+          "soundKitId": 85992,
+          "kitName": "SPELL_MA_Revamp_Icy_Veins_State_01",
+          "category": "state",
+          "fileId": 1684095,
+          "title": "SPELL_MA_Revamp_Icy_Veins_State_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/127/1684095/SPELL_MA_Revamp_Icy_Veins_State_02.ogg",
+          "localPath": "sounds/wowhead/12472/85992-1684095.ogg"
+        },
+        {
+          "soundKitId": 86003,
+          "kitName": "SPELL_MA_Revamp_Arcane_Blast_Cast_03",
+          "category": "cast",
+          "fileId": 1668197,
+          "title": "SPELL_MA_Revamp_Arcane_Blast_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/101/1668197/SPELL_MA_Revamp_Arcane_Blast_Cast_03.ogg",
+          "localPath": "sounds/wowhead/12472/86003-1668197.ogg"
+        },
+        {
+          "soundKitId": 86003,
+          "kitName": "SPELL_MA_Revamp_Arcane_Blast_Cast_03",
+          "category": "cast",
+          "fileId": 1668200,
+          "title": "SPELL_MA_Revamp_Arcane_Blast_Cast_06",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/104/1668200/SPELL_MA_Revamp_Arcane_Blast_Cast_06.ogg",
+          "localPath": "sounds/wowhead/12472/86003-1668200.ogg"
+        }
+      ]
+    },
+    "13750": {
+      "spellId": 13750,
+      "name": "Adrenaline Rush",
+      "pageTitle": "Adrenaline Rush",
+      "url": "https://www.wowhead.com/spell=13750",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:27:06.030Z",
+      "files": [
+        {
+          "soundKitId": 58330,
+          "kitName": "Spell_RO_Adrenaline_Rush_01",
+          "category": "other",
+          "fileId": 1348439,
+          "title": "Spell_RO_Adrenaline_Rush_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/87/1348439/Spell_RO_Adrenaline_Rush_01.ogg",
+          "localPath": "sounds/wowhead/13750/58330-1348439.ogg"
+        },
+        {
+          "soundKitId": 58330,
+          "kitName": "Spell_RO_Adrenaline_Rush_01",
+          "category": "other",
+          "fileId": 1348440,
+          "title": "Spell_RO_Adrenaline_Rush_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/88/1348440/Spell_RO_Adrenaline_Rush_02.ogg",
+          "localPath": "sounds/wowhead/13750/58330-1348440.ogg"
+        },
+        {
+          "soundKitId": 58330,
+          "kitName": "Spell_RO_Adrenaline_Rush_01",
+          "category": "other",
+          "fileId": 1348441,
+          "title": "Spell_RO_Adrenaline_Rush_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/89/1348441/Spell_RO_Adrenaline_Rush_03.ogg",
+          "localPath": "sounds/wowhead/13750/58330-1348441.ogg"
+        }
+      ]
+    },
+    "19574": {
+      "spellId": 19574,
+      "name": "Bestial Wrath",
+      "pageTitle": "Bestial Wrath",
+      "url": "https://www.wowhead.com/spell=19574",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 90,
+      "cooldownText": "1.5 minutes",
+      "harvestedAt": "2026-12-03T01:25:53.676Z",
+      "files": [
+        {
+          "soundKitId": 370121,
+          "kitName": "Spell_HU_BestialWrath_Impact01",
+          "category": "impact",
+          "fileId": 1451134,
+          "title": "Spell_HU_BestialWrath_Impact01",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/126/1451134/Spell_HU_BestialWrath_Impact01.ogg",
+          "localPath": "sounds/wowhead/19574/370121-1451134.ogg"
+        }
+      ]
+    },
+    "22812": {
+      "spellId": 22812,
+      "name": "Barkskin",
+      "pageTitle": "Barkskin",
+      "url": "https://www.wowhead.com/spell=22812",
+      "removed": false,
+      "duration": 8,
+      "durationText": "8 seconds",
+      "cooldown": 60,
+      "cooldownText": "1 minute",
+      "harvestedAt": "2026-12-03T01:35:50.570Z",
+      "files": [
+        {
+          "soundKitId": 60109,
+          "kitName": "Spell_DR_Barkskin_Revamp_Cast",
+          "category": "cast",
+          "fileId": 1366188,
+          "title": "Spell_DR_Barkskin_Revamp_Cast",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/172/1366188/Spell_DR_Barkskin_Revamp_Cast.ogg",
+          "localPath": "sounds/wowhead/22812/60109-1366188.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226368,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/128/5226368/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226368.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226377,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/137/5226377/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226377.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226379,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/139/5226379/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226379.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226381,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/141/5226381/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226381.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226383,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/143/5226383/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226383.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226385,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/145/5226385/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226385.ogg"
+        },
+        {
+          "soundKitId": 250231,
+          "kitName": "10.1.5_Magic_Nature_Revamp_State_Small_Loop_01",
+          "category": "state",
+          "fileId": 5226387,
+          "title": "10.1",
+          "url": "https://wow.zamimg.com/sound-ids/live/ptbr/147/5226387/10.1.ogg",
+          "localPath": "sounds/wowhead/22812/250231-5226387.ogg"
+        }
+      ]
+    },
+    "23920": {
+      "spellId": 23920,
+      "name": "Spell Reflection",
+      "pageTitle": "Spell Reflection",
+      "url": "https://www.wowhead.com/spell=23920",
+      "removed": false,
+      "duration": 5,
+      "durationText": "5 seconds",
+      "cooldown": 1,
+      "cooldownText": "1 second",
+      "harvestedAt": "2026-12-03T01:40:35.763Z",
+      "files": [
+        {
+          "soundKitId": 368764,
+          "kitName": "spellreflection_state_shield",
+          "category": "state",
+          "fileId": 568951,
+          "title": "spellreflection_state_shield",
+          "url": "https://wow.zamimg.com/sound-ids/live/zhtw/119/568951/spellreflection_state_shield.ogg",
+          "localPath": "sounds/wowhead/23920/368764-568951.ogg"
+        }
+      ]
+    },
+    "31224": {
+      "spellId": 31224,
+      "name": "Cloak of Shadows",
+      "pageTitle": "Cloak of Shadows",
+      "url": "https://www.wowhead.com/spell=31224",
+      "removed": false,
+      "duration": 5,
+      "durationText": "5 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:27:33.091Z",
+      "files": [
+        {
+          "soundKitId": 349877,
+          "kitName": "SPELL_PR_ShadowyApparition_Impact_05",
+          "category": "impact",
+          "fileId": 568439,
+          "title": "SPELL_PR_ShadowyApparition_Impact_05",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/119/568439/SPELL_PR_ShadowyApparition_Impact_05.ogg",
+          "localPath": "sounds/wowhead/31224/349877-568439.ogg"
+        },
+        {
+          "soundKitId": 349877,
+          "kitName": "SPELL_PR_ShadowyApparition_Impact_05",
+          "category": "impact",
+          "fileId": 568851,
+          "title": "SPELL_PR_ShadowyApparition_Impact_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/19/568851/SPELL_PR_ShadowyApparition_Impact_01.ogg",
+          "localPath": "sounds/wowhead/31224/349877-568851.ogg"
+        },
+        {
+          "soundKitId": 349877,
+          "kitName": "SPELL_PR_ShadowyApparition_Impact_05",
+          "category": "impact",
+          "fileId": 569011,
+          "title": "SPELL_PR_ShadowyApparition_Impact_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/179/569011/SPELL_PR_ShadowyApparition_Impact_03.ogg",
+          "localPath": "sounds/wowhead/31224/349877-569011.ogg"
+        },
+        {
+          "soundKitId": 349877,
+          "kitName": "SPELL_PR_ShadowyApparition_Impact_05",
+          "category": "impact",
+          "fileId": 569137,
+          "title": "SPELL_PR_ShadowyApparition_Impact_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/49/569137/SPELL_PR_ShadowyApparition_Impact_04.ogg",
+          "localPath": "sounds/wowhead/31224/349877-569137.ogg"
+        },
+        {
+          "soundKitId": 349877,
+          "kitName": "SPELL_PR_ShadowyApparition_Impact_05",
+          "category": "impact",
+          "fileId": 569564,
+          "title": "SPELL_PR_ShadowyApparition_Impact_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/220/569564/SPELL_PR_ShadowyApparition_Impact_02.ogg",
+          "localPath": "sounds/wowhead/31224/349877-569564.ogg"
+        }
+      ]
+    },
+    "31884": {
+      "spellId": 31884,
+      "name": "Avenging Wrath",
+      "pageTitle": "Avenging Wrath",
+      "url": "https://www.wowhead.com/spell=31884",
+      "removed": false,
+      "duration": 20,
+      "durationText": "20 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:24:08.090Z",
+      "files": [
+        {
+          "soundKitId": 120394,
+          "kitName": "SPELL_PA_Revamp_AvengingWrath_Cast_01",
+          "category": "cast",
+          "fileId": 1955772,
+          "title": "SPELL_PA_Revamp_AvengingWrath_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/188/1955772/SPELL_PA_Revamp_AvengingWrath_Cast_01.ogg",
+          "localPath": "sounds/wowhead/31884/120394-1955772.ogg"
+        },
+        {
+          "soundKitId": 120399,
+          "kitName": "Spell_PA_ShieldofVengeance_AoE_Impact_02",
+          "category": "impact",
+          "fileId": 1413279,
+          "title": "Spell_PA_ShieldofVengeance_AoE_Impact_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/159/1413279/Spell_PA_ShieldofVengeance_AoE_Impact_02.ogg",
+          "localPath": "sounds/wowhead/31884/120399-1413279.ogg"
+        },
+        {
+          "soundKitId": 120400,
+          "kitName": "SPELL_PA_Revamp_LightOfTheMartyr_Heal_Impact_01",
+          "category": "impact",
+          "fileId": 1965755,
+          "title": "SPELL_PA_Revamp_LightOfTheMartyr_Heal_Impact_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/187/1965755/SPELL_PA_Revamp_LightOfTheMartyr_Heal_Impact_01.ogg",
+          "localPath": "sounds/wowhead/31884/120400-1965755.ogg"
+        },
+        {
+          "soundKitId": 120457,
+          "kitName": "Spell_PA_Divine_Storm_Revamp_Cast_04",
+          "category": "cast",
+          "fileId": 1264932,
+          "title": "Spell_PA_Divine_Storm_Revamp_Cast_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/36/1264932/Spell_PA_Divine_Storm_Revamp_Cast_04.ogg",
+          "localPath": "sounds/wowhead/31884/120457-1264932.ogg"
+        }
+      ]
+    },
+    "33206": {
+      "spellId": 33206,
+      "name": "Pain Suppression",
+      "pageTitle": "Pain Suppression",
+      "url": "https://www.wowhead.com/spell=33206",
+      "removed": false,
+      "duration": 8,
+      "durationText": "8 seconds",
+      "cooldown": 1.5,
+      "cooldownText": "1.5 seconds",
+      "harvestedAt": "2026-12-03T01:28:24.752Z",
+      "files": [
+        {
+          "soundKitId": 90114,
+          "kitName": "SPELL_PR_Revamp_Pain_Suppression_Cast_01",
+          "category": "cast",
+          "fileId": 1711557,
+          "title": "SPELL_PR_Revamp_Pain_Suppression_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/197/1711557/SPELL_PR_Revamp_Pain_Suppression_Cast_01.ogg",
+          "localPath": "sounds/wowhead/33206/90114-1711557.ogg"
+        },
+        {
+          "soundKitId": 211070,
+          "kitName": "SPELL_PR_Revamp_Pain_Suppression_Cast_01",
+          "category": "cast",
+          "fileId": 1711557,
+          "title": "SPELL_PR_Revamp_Pain_Suppression_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/197/1711557/SPELL_PR_Revamp_Pain_Suppression_Cast_01.ogg",
+          "localPath": "sounds/wowhead/33206/211070-1711557.ogg"
+        },
+        {
+          "soundKitId": 211071,
+          "kitName": "Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_01",
+          "category": "cast",
+          "fileId": 1716990,
+          "title": "Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/254/1716990/Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_01.ogg",
+          "localPath": "sounds/wowhead/33206/211071-1716990.ogg"
+        },
+        {
+          "soundKitId": 211071,
+          "kitName": "Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_01",
+          "category": "cast",
+          "fileId": 1716991,
+          "title": "Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/255/1716991/Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_02.ogg",
+          "localPath": "sounds/wowhead/33206/211071-1716991.ogg"
+        },
+        {
+          "soundKitId": 211071,
+          "kitName": "Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_01",
+          "category": "cast",
+          "fileId": 1716992,
+          "title": "Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/0/1716992/Spell_PR_Revamp_Shadow_Mind_Bomb_Cast_03.ogg",
+          "localPath": "sounds/wowhead/33206/211071-1716992.ogg"
+        }
+      ]
+    },
+    "33786": {
+      "spellId": 33786,
+      "name": "Cyclone",
+      "pageTitle": "Cyclone",
+      "url": "https://www.wowhead.com/spell=33786",
+      "removed": false,
+      "duration": 5,
+      "durationText": "5 seconds",
+      "cooldown": null,
+      "cooldownText": "n/a",
+      "harvestedAt": "2026-12-03T01:38:56.502Z",
+      "files": [
+        {
+          "soundKitId": 364522,
+          "kitName": "10.0_Magic_Wind_Whistling_Thin_Medium_Loop_01",
+          "category": "state",
+          "fileId": 4552810,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/106/4552810/10.ogg",
+          "localPath": "sounds/wowhead/33786/364522-4552810.ogg"
+        },
+        {
+          "soundKitId": 364522,
+          "kitName": "10.0_Magic_Wind_Whistling_Thin_Medium_Loop_01",
+          "category": "state",
+          "fileId": 4552812,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/108/4552812/10.ogg",
+          "localPath": "sounds/wowhead/33786/364522-4552812.ogg"
+        },
+        {
+          "soundKitId": 364522,
+          "kitName": "10.0_Magic_Wind_Whistling_Thin_Medium_Loop_01",
+          "category": "state",
+          "fileId": 4552814,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/110/4552814/10.ogg",
+          "localPath": "sounds/wowhead/33786/364522-4552814.ogg"
+        },
+        {
+          "soundKitId": 364522,
+          "kitName": "10.0_Magic_Wind_Whistling_Thin_Medium_Loop_01",
+          "category": "state",
+          "fileId": 4552816,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/112/4552816/10.ogg",
+          "localPath": "sounds/wowhead/33786/364522-4552816.ogg"
+        },
+        {
+          "soundKitId": 364522,
+          "kitName": "10.0_Magic_Wind_Whistling_Thin_Medium_Loop_01",
+          "category": "state",
+          "fileId": 4552818,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/114/4552818/10.ogg",
+          "localPath": "sounds/wowhead/33786/364522-4552818.ogg"
+        },
+        {
+          "soundKitId": 364524,
+          "kitName": "10.0_Magic_Wind_Cast_01",
+          "category": "cast",
+          "fileId": 4556360,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/72/4556360/10.ogg",
+          "localPath": "sounds/wowhead/33786/364524-4556360.ogg"
+        },
+        {
+          "soundKitId": 364524,
+          "kitName": "10.0_Magic_Wind_Cast_01",
+          "category": "cast",
+          "fileId": 4556362,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/74/4556362/10.ogg",
+          "localPath": "sounds/wowhead/33786/364524-4556362.ogg"
+        },
+        {
+          "soundKitId": 364524,
+          "kitName": "10.0_Magic_Wind_Cast_01",
+          "category": "cast",
+          "fileId": 4556364,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/ruru/76/4556364/10.ogg",
+          "localPath": "sounds/wowhead/33786/364524-4556364.ogg"
+        }
+      ]
+    },
+    "45438": {
+      "spellId": 45438,
+      "name": "Ice Block",
+      "pageTitle": "Ice Block",
+      "url": "https://www.wowhead.com/spell=45438",
+      "removed": false,
+      "duration": 10,
+      "durationText": "10 seconds",
+      "cooldown": null,
+      "cooldownText": "n/a",
+      "harvestedAt": "2026-12-03T01:31:54.062Z",
+      "files": [
+        {
+          "soundKitId": 350239,
+          "kitName": "SPELL_MA_Revamp_Frost_Impact_Medium_01",
+          "category": "impact",
+          "fileId": 1672855,
+          "title": "SPELL_MA_Revamp_Frost_Impact_Medium_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/151/1672855/SPELL_MA_Revamp_Frost_Impact_Medium_01.ogg",
+          "localPath": "sounds/wowhead/45438/350239-1672855.ogg"
+        },
+        {
+          "soundKitId": 350240,
+          "kitName": "IceBarrirerState",
+          "category": "state",
+          "fileId": 568316,
+          "title": "IceBarrirerState",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/252/568316/IceBarrirerState.ogg",
+          "localPath": "sounds/wowhead/45438/350240-568316.ogg"
+        }
+      ]
+    },
+    "48707": {
+      "spellId": 48707,
+      "name": "Anti-Magic Shell",
+      "pageTitle": "Anti-Magic Shell",
+      "url": "https://www.wowhead.com/spell=48707",
+      "removed": false,
+      "duration": 5,
+      "durationText": "5 seconds",
+      "cooldown": 60,
+      "cooldownText": "1 minute",
+      "harvestedAt": "2026-12-03T01:29:17.628Z",
+      "files": [
+        {
+          "soundKitId": 306288,
+          "kitName": "Spell_DH_EmpoweringWard_Cast_01",
+          "category": "cast",
+          "fileId": 1448178,
+          "title": "Spell_DH_EmpoweringWard_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/242/1448178/Spell_DH_EmpoweringWard_Cast_01.ogg",
+          "localPath": "sounds/wowhead/48707/306288-1448178.ogg"
+        },
+        {
+          "soundKitId": 306288,
+          "kitName": "Spell_DH_EmpoweringWard_Cast_01",
+          "category": "cast",
+          "fileId": 1448179,
+          "title": "Spell_DH_EmpoweringWard_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/243/1448179/Spell_DH_EmpoweringWard_Cast_02.ogg",
+          "localPath": "sounds/wowhead/48707/306288-1448179.ogg"
+        },
+        {
+          "soundKitId": 306288,
+          "kitName": "Spell_DH_EmpoweringWard_Cast_01",
+          "category": "cast",
+          "fileId": 1448180,
+          "title": "Spell_DH_EmpoweringWard_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/244/1448180/Spell_DH_EmpoweringWard_Cast_03.ogg",
+          "localPath": "sounds/wowhead/48707/306288-1448180.ogg"
+        },
+        {
+          "soundKitId": 306288,
+          "kitName": "Spell_DH_EmpoweringWard_Cast_01",
+          "category": "cast",
+          "fileId": 1448181,
+          "title": "Spell_DH_EmpoweringWard_Cast_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/245/1448181/Spell_DH_EmpoweringWard_Cast_04.ogg",
+          "localPath": "sounds/wowhead/48707/306288-1448181.ogg"
+        },
+        {
+          "soundKitId": 306289,
+          "kitName": "Deathknight_AntimagicShell",
+          "category": "other",
+          "fileId": 568163,
+          "title": "Deathknight_AntimagicShell",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/99/568163/Deathknight_AntimagicShell.ogg",
+          "localPath": "sounds/wowhead/48707/306289-568163.ogg"
+        }
+      ]
+    },
+    "48792": {
+      "spellId": 48792,
+      "name": "Icebound Fortitude",
+      "pageTitle": "Icebound Fortitude",
+      "url": "https://www.wowhead.com/spell=48792",
+      "removed": false,
+      "duration": 8,
+      "durationText": "8 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:29:43.211Z",
+      "files": [
+        {
+          "soundKitId": 308467,
+          "kitName": "IceCast",
+          "category": "cast",
+          "fileId": 569765,
+          "title": "IceCast",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/165/569765/IceCast.ogg",
+          "localPath": "sounds/wowhead/48792/308467-569765.ogg"
+        },
+        {
+          "soundKitId": 308468,
+          "kitName": "deathknight_iceboundfortitudeStand",
+          "category": "other",
+          "fileId": 569577,
+          "title": "deathknight_iceboundfortitudeStand",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/233/569577/deathknight_iceboundfortitudeStand.ogg",
+          "localPath": "sounds/wowhead/48792/308468-569577.ogg"
+        }
+      ]
+    },
+    "51271": {
+      "spellId": 51271,
+      "name": "Pillar of Frost",
+      "pageTitle": "Pillar of Frost",
+      "url": "https://www.wowhead.com/spell=51271",
+      "removed": false,
+      "duration": 12,
+      "durationText": "12 seconds",
+      "cooldown": 45,
+      "cooldownText": "45 seconds",
+      "harvestedAt": "2026-12-03T01:28:50.626Z",
+      "files": [
+        {
+          "soundKitId": 306126,
+          "kitName": "SPELL_SH_UnleashFrost_State_05",
+          "category": "state",
+          "fileId": 568314,
+          "title": "SPELL_SH_UnleashFrost_State_05",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/250/568314/SPELL_SH_UnleashFrost_State_05.ogg",
+          "localPath": "sounds/wowhead/51271/306126-568314.ogg"
+        },
+        {
+          "soundKitId": 306126,
+          "kitName": "SPELL_SH_UnleashFrost_State_05",
+          "category": "state",
+          "fileId": 568688,
+          "title": "SPELL_SH_UnleashFrost_State_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/112/568688/SPELL_SH_UnleashFrost_State_03.ogg",
+          "localPath": "sounds/wowhead/51271/306126-568688.ogg"
+        },
+        {
+          "soundKitId": 306126,
+          "kitName": "SPELL_SH_UnleashFrost_State_05",
+          "category": "state",
+          "fileId": 568849,
+          "title": "SPELL_SH_UnleashFrost_State_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/17/568849/SPELL_SH_UnleashFrost_State_04.ogg",
+          "localPath": "sounds/wowhead/51271/306126-568849.ogg"
+        },
+        {
+          "soundKitId": 306126,
+          "kitName": "SPELL_SH_UnleashFrost_State_05",
+          "category": "state",
+          "fileId": 568905,
+          "title": "SPELL_SH_UnleashFrost_State_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/73/568905/SPELL_SH_UnleashFrost_State_01.ogg",
+          "localPath": "sounds/wowhead/51271/306126-568905.ogg"
+        },
+        {
+          "soundKitId": 306126,
+          "kitName": "SPELL_SH_UnleashFrost_State_05",
+          "category": "state",
+          "fileId": 569118,
+          "title": "SPELL_SH_UnleashFrost_State_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/30/569118/SPELL_SH_UnleashFrost_State_02.ogg",
+          "localPath": "sounds/wowhead/51271/306126-569118.ogg"
+        },
+        {
+          "soundKitId": 306127,
+          "kitName": "10.0_Magic_Frost_Medium_Impact_01",
+          "category": "impact",
+          "fileId": 4626827,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/139/4626827/10.ogg",
+          "localPath": "sounds/wowhead/51271/306127-4626827.ogg"
+        },
+        {
+          "soundKitId": 306127,
+          "kitName": "10.0_Magic_Frost_Medium_Impact_01",
+          "category": "impact",
+          "fileId": 4626829,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/141/4626829/10.ogg",
+          "localPath": "sounds/wowhead/51271/306127-4626829.ogg"
+        },
+        {
+          "soundKitId": 306127,
+          "kitName": "10.0_Magic_Frost_Medium_Impact_01",
+          "category": "impact",
+          "fileId": 4626831,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/143/4626831/10.ogg",
+          "localPath": "sounds/wowhead/51271/306127-4626831.ogg"
+        }
+      ]
+    },
+    "51514": {
+      "spellId": 51514,
+      "name": "Hex",
+      "pageTitle": "Hex",
+      "url": "https://www.wowhead.com/spell=51514",
+      "removed": false,
+      "duration": 60,
+      "durationText": "1 minute",
+      "cooldown": 30,
+      "cooldownText": "30 seconds",
+      "harvestedAt": "2026-12-03T01:39:53.190Z",
+      "files": [
+        {
+          "soundKitId": 350136,
+          "kitName": "Spell_SH_Revamp_Wind_Precast02",
+          "category": "precast",
+          "fileId": 1717091,
+          "title": "Spell_SH_Revamp_Wind_Precast02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/99/1717091/Spell_SH_Revamp_Wind_Precast02.ogg",
+          "localPath": "sounds/wowhead/51514/350136-1717091.ogg"
+        },
+        {
+          "soundKitId": 350136,
+          "kitName": "Spell_SH_Revamp_Wind_Precast02",
+          "category": "precast",
+          "fileId": 1717092,
+          "title": "Spell_SH_Revamp_Wind_Precast03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/100/1717092/Spell_SH_Revamp_Wind_Precast03.ogg",
+          "localPath": "sounds/wowhead/51514/350136-1717092.ogg"
+        },
+        {
+          "soundKitId": 350137,
+          "kitName": "Spell_SH_Revamp_WindCast01",
+          "category": "cast",
+          "fileId": 1717093,
+          "title": "Spell_SH_Revamp_WindCast01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/101/1717093/Spell_SH_Revamp_WindCast01.ogg",
+          "localPath": "sounds/wowhead/51514/350137-1717093.ogg"
+        },
+        {
+          "soundKitId": 350137,
+          "kitName": "Spell_SH_Revamp_WindCast01",
+          "category": "cast",
+          "fileId": 1717094,
+          "title": "Spell_SH_Revamp_WindCast02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/102/1717094/Spell_SH_Revamp_WindCast02.ogg",
+          "localPath": "sounds/wowhead/51514/350137-1717094.ogg"
+        },
+        {
+          "soundKitId": 350137,
+          "kitName": "Spell_SH_Revamp_WindCast01",
+          "category": "cast",
+          "fileId": 1717095,
+          "title": "Spell_SH_Revamp_WindCast03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/103/1717095/Spell_SH_Revamp_WindCast03.ogg",
+          "localPath": "sounds/wowhead/51514/350137-1717095.ogg"
+        },
+        {
+          "soundKitId": 350137,
+          "kitName": "Spell_SH_Revamp_WindCast01",
+          "category": "cast",
+          "fileId": 1717096,
+          "title": "Spell_SH_Revamp_WindCast04",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/104/1717096/Spell_SH_Revamp_WindCast04.ogg",
+          "localPath": "sounds/wowhead/51514/350137-1717096.ogg"
+        },
+        {
+          "soundKitId": 350137,
+          "kitName": "Spell_SH_Revamp_WindCast01",
+          "category": "cast",
+          "fileId": 1717097,
+          "title": "Spell_SH_Revamp_WindCast05",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/105/1717097/Spell_SH_Revamp_WindCast05.ogg",
+          "localPath": "sounds/wowhead/51514/350137-1717097.ogg"
+        },
+        {
+          "soundKitId": 350138,
+          "kitName": "Hex_Frog",
+          "category": "other",
+          "fileId": 598523,
+          "title": "Hex_Frog",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/251/598523/Hex_Frog.ogg",
+          "localPath": "sounds/wowhead/51514/350138-598523.ogg"
+        }
+      ]
+    },
+    "98008": {
+      "spellId": 98008,
+      "name": "Spirit Link Totem",
+      "pageTitle": "Spirit Link Totem",
+      "url": "https://www.wowhead.com/spell=98008",
+      "removed": false,
+      "duration": 6,
+      "durationText": "6 seconds",
+      "cooldown": null,
+      "cooldownText": "n/a",
+      "harvestedAt": "2026-12-03T01:30:36.813Z",
+      "files": [
+        {
+          "soundKitId": 103296,
+          "kitName": "FX_WindGust_OneShot_02",
+          "category": "other",
+          "fileId": 982363,
+          "title": "FX_WindGust_OneShot_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/91/982363/FX_WindGust_OneShot_02.ogg",
+          "localPath": "sounds/wowhead/98008/103296-982363.ogg"
+        },
+        {
+          "soundKitId": 103296,
+          "kitName": "FX_WindGust_OneShot_02",
+          "category": "other",
+          "fileId": 982365,
+          "title": "FX_WindGust_OneShot_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/93/982365/FX_WindGust_OneShot_03.ogg",
+          "localPath": "sounds/wowhead/98008/103296-982365.ogg"
+        },
+        {
+          "soundKitId": 103296,
+          "kitName": "FX_WindGust_OneShot_02",
+          "category": "other",
+          "fileId": 982371,
+          "title": "FX_WindGust_OneShot_06",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/99/982371/FX_WindGust_OneShot_06.ogg",
+          "localPath": "sounds/wowhead/98008/103296-982371.ogg"
+        },
+        {
+          "soundKitId": 349238,
+          "kitName": "TotemBirthGenericA",
+          "category": "other",
+          "fileId": 562732,
+          "title": "TotemBirthGenericA",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/44/562732/TotemBirthGenericA.ogg",
+          "localPath": "sounds/wowhead/98008/349238-562732.ogg"
+        }
+      ]
+    },
+    "104773": {
+      "spellId": 104773,
+      "name": "Unending Resolve",
+      "pageTitle": "Unending Resolve",
+      "url": "https://www.wowhead.com/spell=104773",
+      "removed": false,
+      "duration": 8,
+      "durationText": "8 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:33:18.257Z",
+      "files": [
+        {
+          "soundKitId": 745,
+          "kitName": "FX_Shadow_Precast_Low_Hand_LP_04",
+          "category": "precast",
+          "fileId": 568581,
+          "title": "FX_Shadow_Precast_Low_Hand_LP_04",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/5/568581/FX_Shadow_Precast_Low_Hand_LP_04.ogg",
+          "localPath": "sounds/wowhead/104773/745-568581.ogg"
+        },
+        {
+          "soundKitId": 745,
+          "kitName": "FX_Shadow_Precast_Low_Hand_LP_04",
+          "category": "precast",
+          "fileId": 568598,
+          "title": "FX_Shadow_Precast_Low_Hand_LP_01",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/22/568598/FX_Shadow_Precast_Low_Hand_LP_01.ogg",
+          "localPath": "sounds/wowhead/104773/745-568598.ogg"
+        },
+        {
+          "soundKitId": 745,
+          "kitName": "FX_Shadow_Precast_Low_Hand_LP_04",
+          "category": "precast",
+          "fileId": 569099,
+          "title": "FX_Shadow_Precast_Low_Hand_LP_03",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/11/569099/FX_Shadow_Precast_Low_Hand_LP_03.ogg",
+          "localPath": "sounds/wowhead/104773/745-569099.ogg"
+        },
+        {
+          "soundKitId": 745,
+          "kitName": "FX_Shadow_Precast_Low_Hand_LP_04",
+          "category": "precast",
+          "fileId": 569142,
+          "title": "FX_Shadow_Precast_Low_Hand_LP_02",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/54/569142/FX_Shadow_Precast_Low_Hand_LP_02.ogg",
+          "localPath": "sounds/wowhead/104773/745-569142.ogg"
+        },
+        {
+          "soundKitId": 745,
+          "kitName": "FX_Shadow_Precast_Low_Hand_LP_04",
+          "category": "precast",
+          "fileId": 569683,
+          "title": "FX_Shadow_Precast_Low_Hand_LP_05",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/83/569683/FX_Shadow_Precast_Low_Hand_LP_05.ogg",
+          "localPath": "sounds/wowhead/104773/745-569683.ogg"
+        },
+        {
+          "soundKitId": 28524,
+          "kitName": "SPELL_WL_UnendingResolve_Cast01",
+          "category": "cast",
+          "fileId": 625930,
+          "title": "SPELL_WL_UnendingResolve_Cast01",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/10/625930/SPELL_WL_UnendingResolve_Cast01.ogg",
+          "localPath": "sounds/wowhead/104773/28524-625930.ogg"
+        },
+        {
+          "soundKitId": 28524,
+          "kitName": "SPELL_WL_UnendingResolve_Cast01",
+          "category": "cast",
+          "fileId": 625932,
+          "title": "SPELL_WL_UnendingResolve_Cast02",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/12/625932/SPELL_WL_UnendingResolve_Cast02.ogg",
+          "localPath": "sounds/wowhead/104773/28524-625932.ogg"
+        },
+        {
+          "soundKitId": 28524,
+          "kitName": "SPELL_WL_UnendingResolve_Cast01",
+          "category": "cast",
+          "fileId": 625934,
+          "title": "SPELL_WL_UnendingResolve_Cast03",
+          "url": "https://wow.zamimg.com/sound-ids/mists/eses/14/625934/SPELL_WL_UnendingResolve_Cast03.ogg",
+          "localPath": "sounds/wowhead/104773/28524-625934.ogg"
+        }
+      ]
+    },
+    "106951": {
+      "spellId": 106951,
+      "name": "Berserk",
+      "pageTitle": "Berserk",
+      "url": "https://www.wowhead.com/spell=106951",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:35:26.071Z",
+      "files": [
+        {
+          "soundKitId": 13263,
+          "kitName": "Druid_Berserk",
+          "category": "other",
+          "fileId": 568401,
+          "title": "Druid_Berserk",
+          "url": "https://wow.zamimg.com/sound-ids/mists/dede/81/568401/Druid_Berserk.ogg",
+          "localPath": "sounds/wowhead/106951/13263-568401.ogg"
+        }
+      ]
+    },
+    "107574": {
+      "spellId": 107574,
+      "name": "Avatar",
+      "pageTitle": "Avatar",
+      "url": "https://www.wowhead.com/spell=107574",
+      "removed": false,
+      "duration": 24,
+      "durationText": "24 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:23:39.415Z",
+      "files": [
+        {
+          "soundKitId": 28525,
+          "kitName": "SPELL_WR_Avatar_Cast",
+          "category": "cast",
+          "fileId": 620872,
+          "title": "SPELL_WR_Avatar_Cast",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/72/620872/SPELL_WR_Avatar_Cast.ogg",
+          "localPath": "sounds/wowhead/107574/28525-620872.ogg"
+        }
+      ]
+    },
+    "114050": {
+      "spellId": 114050,
+      "name": "Ascendance",
+      "pageTitle": "Ascendance",
+      "url": "https://www.wowhead.com/spell=114050",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:30:07.851Z",
+      "files": [
+        {
+          "soundKitId": 51,
+          "kitName": "PreCastFireHigh",
+          "category": "precast",
+          "fileId": 568212,
+          "title": "PreCastFireHigh",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/148/568212/PreCastFireHigh.ogg",
+          "localPath": "sounds/wowhead/114050/51-568212.ogg"
+        },
+        {
+          "soundKitId": 1484,
+          "kitName": "Spell_Uni_FireCast_01",
+          "category": "cast",
+          "fileId": 568585,
+          "title": "Spell_Uni_FireCast_01",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/9/568585/Spell_Uni_FireCast_01.ogg",
+          "localPath": "sounds/wowhead/114050/1484-568585.ogg"
+        },
+        {
+          "soundKitId": 1484,
+          "kitName": "Spell_Uni_FireCast_01",
+          "category": "cast",
+          "fileId": 568906,
+          "title": "Spell_Uni_FireCast_05",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/74/568906/Spell_Uni_FireCast_05.ogg",
+          "localPath": "sounds/wowhead/114050/1484-568906.ogg"
+        },
+        {
+          "soundKitId": 1484,
+          "kitName": "Spell_Uni_FireCast_01",
+          "category": "cast",
+          "fileId": 568967,
+          "title": "Spell_Uni_FireCast_06",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/135/568967/Spell_Uni_FireCast_06.ogg",
+          "localPath": "sounds/wowhead/114050/1484-568967.ogg"
+        },
+        {
+          "soundKitId": 1484,
+          "kitName": "Spell_Uni_FireCast_01",
+          "category": "cast",
+          "fileId": 569248,
+          "title": "Spell_Uni_FireCast_02",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/160/569248/Spell_Uni_FireCast_02.ogg",
+          "localPath": "sounds/wowhead/114050/1484-569248.ogg"
+        },
+        {
+          "soundKitId": 1484,
+          "kitName": "Spell_Uni_FireCast_01",
+          "category": "cast",
+          "fileId": 569392,
+          "title": "Spell_Uni_FireCast_03",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/48/569392/Spell_Uni_FireCast_03.ogg",
+          "localPath": "sounds/wowhead/114050/1484-569392.ogg"
+        },
+        {
+          "soundKitId": 1484,
+          "kitName": "Spell_Uni_FireCast_01",
+          "category": "cast",
+          "fileId": 569741,
+          "title": "Spell_Uni_FireCast_04",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/141/569741/Spell_Uni_FireCast_04.ogg",
+          "localPath": "sounds/wowhead/114050/1484-569741.ogg"
+        },
+        {
+          "soundKitId": 20818,
+          "kitName": "Halion_Fiery_Explosion",
+          "category": "other",
+          "fileId": 568717,
+          "title": "Halion_Fiery_Explosion",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/141/568717/Halion_Fiery_Explosion.ogg",
+          "localPath": "sounds/wowhead/114050/20818-568717.ogg"
+        }
+      ]
+    },
+    "116849": {
+      "spellId": 116849,
+      "name": "Life Cocoon",
+      "pageTitle": "Life Cocoon",
+      "url": "https://www.wowhead.com/spell=116849",
+      "removed": false,
+      "duration": 12,
+      "durationText": "12 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:34:37.459Z",
+      "files": [
+        {
+          "soundKitId": 27356,
+          "kitName": "SPELL_MK_LIFECOCOON_STATE_LOOP",
+          "category": "state",
+          "fileId": 616050,
+          "title": "SPELL_MK_LIFECOCOON_STATE_LOOP",
+          "url": "https://wow.zamimg.com/sound-ids/mists/kokr/114/616050/SPELL_MK_LIFECOCOON_STATE_LOOP.ogg",
+          "localPath": "sounds/wowhead/116849/27356-616050.ogg"
+        },
+        {
+          "soundKitId": 27357,
+          "kitName": "SPELL_MK_LIFECOCOON_END",
+          "category": "other",
+          "fileId": 616048,
+          "title": "SPELL_MK_LIFECOCOON_END",
+          "url": "https://wow.zamimg.com/sound-ids/mists/kokr/112/616048/SPELL_MK_LIFECOCOON_END.ogg",
+          "localPath": "sounds/wowhead/116849/27357-616048.ogg"
+        },
+        {
+          "soundKitId": 28497,
+          "kitName": "SPELL_MK_UPLIFT",
+          "category": "other",
+          "fileId": 613910,
+          "title": "SPELL_MK_UPLIFT",
+          "url": "https://wow.zamimg.com/sound-ids/mists/kokr/22/613910/SPELL_MK_UPLIFT.ogg",
+          "localPath": "sounds/wowhead/116849/28497-613910.ogg"
+        }
+      ]
+    },
+    "121471": {
+      "spellId": 121471,
+      "name": "Shadow Blades",
+      "pageTitle": "Shadow Blades",
+      "url": "https://www.wowhead.com/spell=121471",
+      "removed": false,
+      "duration": 12,
+      "durationText": "12 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:26:42.269Z",
+      "files": [
+        {
+          "soundKitId": 31821,
+          "kitName": "FX_Spirit_Impact01",
+          "category": "impact",
+          "fileId": 642945,
+          "title": "FX_Spirit_Impact01",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/129/642945/FX_Spirit_Impact01.ogg",
+          "localPath": "sounds/wowhead/121471/31821-642945.ogg"
+        },
+        {
+          "soundKitId": 31821,
+          "kitName": "FX_Spirit_Impact01",
+          "category": "impact",
+          "fileId": 642951,
+          "title": "FX_Spirit_Impact04",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/135/642951/FX_Spirit_Impact04.ogg",
+          "localPath": "sounds/wowhead/121471/31821-642951.ogg"
+        }
+      ]
+    },
+    "122470": {
+      "spellId": 122470,
+      "name": "Touch of Karma",
+      "pageTitle": "Touch of Karma",
+      "url": "https://www.wowhead.com/spell=122470",
+      "removed": false,
+      "duration": 10,
+      "durationText": "10 seconds",
+      "cooldown": 90,
+      "cooldownText": "1.5 minutes",
+      "harvestedAt": "2026-12-03T01:34:13.708Z",
+      "files": [
+        {
+          "soundKitId": 28240,
+          "kitName": "SPELL_MK_DRINKBUFF_03",
+          "category": "other",
+          "fileId": 623948,
+          "title": "SPELL_MK_DRINKBUFF_03",
+          "url": "https://wow.zamimg.com/sound-ids/mists/enus/76/623948/SPELL_MK_DRINKBUFF_03.ogg",
+          "localPath": "sounds/wowhead/122470/28240-623948.ogg"
+        }
+      ]
+    },
+    "137639": {
+      "spellId": 137639,
+      "name": "Storm, Earth, and Fire",
+      "pageTitle": "Storm, Earth, and Fire",
+      "url": "https://www.wowhead.com/spell=137639",
+      "removed": false,
+      "duration": null,
+      "durationText": "n/a",
+      "cooldown": null,
+      "cooldownText": "n/a",
+      "harvestedAt": "2026-12-03T01:33:49.004Z",
+      "files": [
+        {
+          "soundKitId": 26853,
+          "kitName": "SPELL_MK_JADECAST",
+          "category": "cast",
+          "fileId": 606881,
+          "title": "SPELL_MK_JADECAST",
+          "url": "https://wow.zamimg.com/sound-ids/mists/ruru/161/606881/SPELL_MK_JADECAST.ogg",
+          "localPath": "sounds/wowhead/137639/26853-606881.ogg"
+        }
+      ]
+    },
+    "186265": {
+      "spellId": 186265,
+      "name": "Aspect of the Turtle",
+      "pageTitle": "Aspect of the Turtle",
+      "url": "https://www.wowhead.com/spell=186265",
+      "removed": false,
+      "duration": 8,
+      "durationText": "8 seconds",
+      "cooldown": 180,
+      "cooldownText": "3 minutes",
+      "harvestedAt": "2026-12-03T01:26:16.927Z",
+      "files": [
+        {
+          "soundKitId": 211072,
+          "kitName": "Spell_DR_Barkskin_Revamp_Cast",
+          "category": "cast",
+          "fileId": 1366188,
+          "title": "Spell_DR_Barkskin_Revamp_Cast",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/172/1366188/Spell_DR_Barkskin_Revamp_Cast.ogg",
+          "localPath": "sounds/wowhead/186265/211072-1366188.ogg"
+        },
+        {
+          "soundKitId": 356361,
+          "kitName": "Spell_HU_AspectofTheTurtle_Impact",
+          "category": "impact",
+          "fileId": 1304734,
+          "title": "Spell_HU_AspectofTheTurtle_Impact",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/158/1304734/Spell_HU_AspectofTheTurtle_Impact.ogg",
+          "localPath": "sounds/wowhead/186265/356361-1304734.ogg"
+        }
+      ]
+    },
+    "190319": {
+      "spellId": 190319,
+      "name": "Combustion",
+      "pageTitle": "Combustion",
+      "url": "https://www.wowhead.com/spell=190319",
+      "removed": false,
+      "duration": 10,
+      "durationText": "10 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:31:02.484Z",
+      "files": [
+        {
+          "soundKitId": 349719,
+          "kitName": "SPELL_MA_Combustion_Cast_01",
+          "category": "cast",
+          "fileId": 1390656,
+          "title": "SPELL_MA_Combustion_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/64/1390656/SPELL_MA_Combustion_Cast_01.ogg",
+          "localPath": "sounds/wowhead/190319/349719-1390656.ogg"
+        },
+        {
+          "soundKitId": 349719,
+          "kitName": "SPELL_MA_Combustion_Cast_01",
+          "category": "cast",
+          "fileId": 1390657,
+          "title": "SPELL_MA_Combustion_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/65/1390657/SPELL_MA_Combustion_Cast_02.ogg",
+          "localPath": "sounds/wowhead/190319/349719-1390657.ogg"
+        },
+        {
+          "soundKitId": 349720,
+          "kitName": "SPELL_MA_Combustion_Loop",
+          "category": "state",
+          "fileId": 1390661,
+          "title": "SPELL_MA_Combustion_Loop",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/69/1390661/SPELL_MA_Combustion_Loop.ogg",
+          "localPath": "sounds/wowhead/190319/349720-1390661.ogg"
+        },
+        {
+          "soundKitId": 349721,
+          "kitName": "SPELL_MA_Combustion_Cast_Off_01",
+          "category": "cast",
+          "fileId": 1390658,
+          "title": "SPELL_MA_Combustion_Cast_Off_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/66/1390658/SPELL_MA_Combustion_Cast_Off_01.ogg",
+          "localPath": "sounds/wowhead/190319/349721-1390658.ogg"
+        },
+        {
+          "soundKitId": 349721,
+          "kitName": "SPELL_MA_Combustion_Cast_Off_01",
+          "category": "cast",
+          "fileId": 1390659,
+          "title": "SPELL_MA_Combustion_Cast_Off_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/67/1390659/SPELL_MA_Combustion_Cast_Off_02.ogg",
+          "localPath": "sounds/wowhead/190319/349721-1390659.ogg"
+        },
+        {
+          "soundKitId": 349721,
+          "kitName": "SPELL_MA_Combustion_Cast_Off_01",
+          "category": "cast",
+          "fileId": 1390660,
+          "title": "SPELL_MA_Combustion_Cast_Off_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/68/1390660/SPELL_MA_Combustion_Cast_Off_03.ogg",
+          "localPath": "sounds/wowhead/190319/349721-1390660.ogg"
+        }
+      ]
+    },
+    "191427": {
+      "spellId": 191427,
+      "name": "Metamorphosis",
+      "pageTitle": "Metamorphosis",
+      "url": "https://www.wowhead.com/spell=191427",
+      "removed": false,
+      "duration": null,
+      "durationText": "n/a",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:36:19.958Z",
+      "files": [
+        {
+          "soundKitId": 72752,
+          "kitName": "Spell_DH_Metamorph_Jump_01",
+          "category": "other",
+          "fileId": 1395712,
+          "title": "Spell_DH_Metamorph_Jump_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/0/1395712/Spell_DH_Metamorph_Jump_01.ogg",
+          "localPath": "sounds/wowhead/191427/72752-1395712.ogg"
+        },
+        {
+          "soundKitId": 72752,
+          "kitName": "Spell_DH_Metamorph_Jump_01",
+          "category": "other",
+          "fileId": 1395713,
+          "title": "Spell_DH_Metamorph_Jump_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/1/1395713/Spell_DH_Metamorph_Jump_02.ogg",
+          "localPath": "sounds/wowhead/191427/72752-1395713.ogg"
+        },
+        {
+          "soundKitId": 72752,
+          "kitName": "Spell_DH_Metamorph_Jump_01",
+          "category": "other",
+          "fileId": 1395714,
+          "title": "Spell_DH_Metamorph_Jump_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/2/1395714/Spell_DH_Metamorph_Jump_03.ogg",
+          "localPath": "sounds/wowhead/191427/72752-1395714.ogg"
+        },
+        {
+          "soundKitId": 72752,
+          "kitName": "Spell_DH_Metamorph_Jump_01",
+          "category": "other",
+          "fileId": 1395715,
+          "title": "Spell_DH_Metamorph_Jump_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/3/1395715/Spell_DH_Metamorph_Jump_04.ogg",
+          "localPath": "sounds/wowhead/191427/72752-1395715.ogg"
+        }
+      ]
+    },
+    "194223": {
+      "spellId": 194223,
+      "name": "Celestial Alignment",
+      "pageTitle": "Celestial Alignment",
+      "url": "https://www.wowhead.com/spell=194223",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 1,
+      "cooldownText": "1 second",
+      "harvestedAt": "2026-12-03T01:35:01.686Z",
+      "files": [
+        {
+          "soundKitId": 83381,
+          "kitName": "SPELL_DR_Revamp_CelestialAlignment_cast_01",
+          "category": "cast",
+          "fileId": 1597431,
+          "title": "SPELL_DR_Revamp_CelestialAlignment_cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/247/1597431/SPELL_DR_Revamp_CelestialAlignment_cast_01.ogg",
+          "localPath": "sounds/wowhead/194223/83381-1597431.ogg"
+        },
+        {
+          "soundKitId": 364015,
+          "kitName": "SPELL_DR_Revamp_Lunar_precast_loop_01",
+          "category": "precast",
+          "fileId": 1597782,
+          "title": "SPELL_DR_Revamp_Lunar_precast_loop_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/86/1597782/SPELL_DR_Revamp_Lunar_precast_loop_01.ogg",
+          "localPath": "sounds/wowhead/194223/364015-1597782.ogg"
+        }
+      ]
+    },
+    "205180": {
+      "spellId": 205180,
+      "name": "Summon Darkglare",
+      "pageTitle": "Summon Darkglare",
+      "url": "https://www.wowhead.com/spell=205180",
+      "removed": false,
+      "duration": 20,
+      "durationText": "20 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:32:48.739Z",
+      "files": [
+        {
+          "soundKitId": 115142,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "category": "cast",
+          "fileId": 2068257,
+          "title": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/33/2068257/Spell_WL_Revamp_ChaosBolt_Cast_01.ogg",
+          "localPath": "sounds/wowhead/205180/115142-2068257.ogg"
+        },
+        {
+          "soundKitId": 115142,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "category": "cast",
+          "fileId": 2068258,
+          "title": "Spell_WL_Revamp_ChaosBolt_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/34/2068258/Spell_WL_Revamp_ChaosBolt_Cast_02.ogg",
+          "localPath": "sounds/wowhead/205180/115142-2068258.ogg"
+        },
+        {
+          "soundKitId": 115142,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "category": "cast",
+          "fileId": 2068259,
+          "title": "Spell_WL_Revamp_ChaosBolt_Cast_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/35/2068259/Spell_WL_Revamp_ChaosBolt_Cast_03.ogg",
+          "localPath": "sounds/wowhead/205180/115142-2068259.ogg"
+        },
+        {
+          "soundKitId": 115142,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "category": "cast",
+          "fileId": 2068260,
+          "title": "Spell_WL_Revamp_ChaosBolt_Cast_04",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/36/2068260/Spell_WL_Revamp_ChaosBolt_Cast_04.ogg",
+          "localPath": "sounds/wowhead/205180/115142-2068260.ogg"
+        },
+        {
+          "soundKitId": 115142,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "category": "cast",
+          "fileId": 2068261,
+          "title": "Spell_WL_Revamp_ChaosBolt_Cast_05",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/37/2068261/Spell_WL_Revamp_ChaosBolt_Cast_05.ogg",
+          "localPath": "sounds/wowhead/205180/115142-2068261.ogg"
+        },
+        {
+          "soundKitId": 115142,
+          "kitName": "Spell_WL_Revamp_ChaosBolt_Cast_01",
+          "category": "cast",
+          "fileId": 2068262,
+          "title": "Spell_WL_Revamp_ChaosBolt_Cast_06",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/38/2068262/Spell_WL_Revamp_ChaosBolt_Cast_06.ogg",
+          "localPath": "sounds/wowhead/205180/115142-2068262.ogg"
+        },
+        {
+          "soundKitId": 211843,
+          "kitName": "SPELL_WL_Shadow_PreCast_Loop_01",
+          "category": "precast",
+          "fileId": 1488068,
+          "title": "SPELL_WL_Shadow_PreCast_Loop_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/196/1488068/SPELL_WL_Shadow_PreCast_Loop_01.ogg",
+          "localPath": "sounds/wowhead/205180/211843-1488068.ogg"
+        },
+        {
+          "soundKitId": 211843,
+          "kitName": "SPELL_WL_Shadow_PreCast_Loop_01",
+          "category": "precast",
+          "fileId": 1488069,
+          "title": "SPELL_WL_Shadow_PreCast_Loop_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/197/1488069/SPELL_WL_Shadow_PreCast_Loop_02.ogg",
+          "localPath": "sounds/wowhead/205180/211843-1488069.ogg"
+        }
+      ]
+    },
+    "212800": {
+      "spellId": 212800,
+      "name": "Blur",
+      "pageTitle": "Blur",
+      "url": "https://www.wowhead.com/spell=212800",
+      "removed": false,
+      "duration": 10,
+      "durationText": "10 seconds",
+      "cooldown": 60,
+      "cooldownText": "1 minute",
+      "harvestedAt": "2026-12-03T01:40:57.686Z",
+      "files": [
+        {
+          "soundKitId": 50036,
+          "kitName": "Spell_DH_Blur_Cast_01",
+          "category": "cast",
+          "fileId": 1306574,
+          "title": "Spell_DH_Blur_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/206/1306574/Spell_DH_Blur_Cast_01.ogg",
+          "localPath": "sounds/wowhead/212800/50036-1306574.ogg"
+        },
+        {
+          "soundKitId": 50036,
+          "kitName": "Spell_DH_Blur_Cast_01",
+          "category": "cast",
+          "fileId": 1306575,
+          "title": "Spell_DH_Blur_Cast_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/207/1306575/Spell_DH_Blur_Cast_02.ogg",
+          "localPath": "sounds/wowhead/212800/50036-1306575.ogg"
+        },
+        {
+          "soundKitId": 319880,
+          "kitName": "12.0_PlayerClass_DemonHunter_Devourer_Void_Eye_Beam_Impact_7154532",
+          "category": "impact",
+          "fileId": 7154532,
+          "title": "12",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/100/7154532/12.ogg",
+          "localPath": "sounds/wowhead/212800/319880-7154532.ogg"
+        },
+        {
+          "soundKitId": 319880,
+          "kitName": "12.0_PlayerClass_DemonHunter_Devourer_Void_Eye_Beam_Impact_7154532",
+          "category": "impact",
+          "fileId": 7154534,
+          "title": "12",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/102/7154534/12.ogg",
+          "localPath": "sounds/wowhead/212800/319880-7154534.ogg"
+        },
+        {
+          "soundKitId": 319880,
+          "kitName": "12.0_PlayerClass_DemonHunter_Devourer_Void_Eye_Beam_Impact_7154532",
+          "category": "impact",
+          "fileId": 7154536,
+          "title": "12",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/104/7154536/12.ogg",
+          "localPath": "sounds/wowhead/212800/319880-7154536.ogg"
+        },
+        {
+          "soundKitId": 319880,
+          "kitName": "12.0_PlayerClass_DemonHunter_Devourer_Void_Eye_Beam_Impact_7154532",
+          "category": "impact",
+          "fileId": 7154538,
+          "title": "12",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/106/7154538/12.ogg",
+          "localPath": "sounds/wowhead/212800/319880-7154538.ogg"
+        },
+        {
+          "soundKitId": 319880,
+          "kitName": "12.0_PlayerClass_DemonHunter_Devourer_Void_Eye_Beam_Impact_7154532",
+          "category": "impact",
+          "fileId": 7154540,
+          "title": "12",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/108/7154540/12.ogg",
+          "localPath": "sounds/wowhead/212800/319880-7154540.ogg"
+        },
+        {
+          "soundKitId": 319881,
+          "kitName": "Spell_DH_Blur_Cast_01",
+          "category": "cast",
+          "fileId": 1306574,
+          "title": "Spell_DH_Blur_Cast_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/206/1306574/Spell_DH_Blur_Cast_01.ogg",
+          "localPath": "sounds/wowhead/212800/319881-1306574.ogg"
+        }
+      ]
+    },
+    "288613": {
+      "spellId": 288613,
+      "name": "Trueshot",
+      "pageTitle": "Trueshot",
+      "url": "https://www.wowhead.com/spell=288613",
+      "removed": false,
+      "duration": 15,
+      "durationText": "15 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:25:31.869Z",
+      "files": [
+        {
+          "soundKitId": 57155,
+          "kitName": "Spell_HU_TrueShot_Impact",
+          "category": "impact",
+          "fileId": 1315078,
+          "title": "Spell_HU_TrueShot_Impact",
+          "url": "https://wow.zamimg.com/sound-ids/live/zhtw/6/1315078/Spell_HU_TrueShot_Impact.ogg",
+          "localPath": "sounds/wowhead/288613/57155-1315078.ogg"
+        }
+      ]
+    },
+    "363916": {
+      "spellId": 363916,
+      "name": "Obsidian Scales",
+      "pageTitle": "Obsidian Scales",
+      "url": "https://www.wowhead.com/spell=363916",
+      "removed": false,
+      "duration": 12,
+      "durationText": "12 seconds",
+      "cooldown": 1,
+      "cooldownText": "1 second",
+      "harvestedAt": "2026-12-03T01:38:03.049Z",
+      "files": [
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556549,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/5/4556549/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556549.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556551,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/7/4556551/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556551.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556553,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/9/4556553/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556553.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556555,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/11/4556555/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556555.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556557,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/13/4556557/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556557.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556559,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/15/4556559/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556559.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556561,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/17/4556561/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556561.ogg"
+        },
+        {
+          "soundKitId": 200094,
+          "kitName": "10.0_Magic_Earth_Cast_B_01",
+          "category": "cast",
+          "fileId": 4556563,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/itit/19/4556563/10.ogg",
+          "localPath": "sounds/wowhead/363916/200094-4556563.ogg"
+        }
+      ]
+    },
+    "370965": {
+      "spellId": 370965,
+      "name": "The Hunt",
+      "pageTitle": "The Hunt",
+      "url": "https://www.wowhead.com/spell=370965",
+      "removed": false,
+      "duration": 2,
+      "durationText": "2 seconds",
+      "cooldown": 90,
+      "cooldownText": "1.5 minutes",
+      "harvestedAt": "2026-12-03T01:36:46.893Z",
+      "files": [
+        {
+          "soundKitId": 166650,
+          "kitName": "FX_90_ArdenwealdAnima_Cast_Stereo_14",
+          "category": "cast",
+          "fileId": 3744568,
+          "title": "FX_90_ArdenwealdAnima_Cast_Stereo_14",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/56/3744568/FX_90_ArdenwealdAnima_Cast_Stereo_14.ogg",
+          "localPath": "sounds/wowhead/370965/166650-3744568.ogg"
+        },
+        {
+          "soundKitId": 166728,
+          "kitName": "Spell_Anima_Ardenweald_Impact_Med_02",
+          "category": "impact",
+          "fileId": 3500741,
+          "title": "Spell_Anima_Ardenweald_Impact_Med_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/197/3500741/Spell_Anima_Ardenweald_Impact_Med_02.ogg",
+          "localPath": "sounds/wowhead/370965/166728-3500741.ogg"
+        },
+        {
+          "soundKitId": 166728,
+          "kitName": "Spell_Anima_Ardenweald_Impact_Med_02",
+          "category": "impact",
+          "fileId": 3500742,
+          "title": "Spell_Anima_Ardenweald_Impact_Med_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/198/3500742/Spell_Anima_Ardenweald_Impact_Med_03.ogg",
+          "localPath": "sounds/wowhead/370965/166728-3500742.ogg"
+        },
+        {
+          "soundKitId": 166728,
+          "kitName": "Spell_Anima_Ardenweald_Impact_Med_02",
+          "category": "impact",
+          "fileId": 3500746,
+          "title": "Spell_Anima_Ardenweald_Impact_Med_07",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/202/3500746/Spell_Anima_Ardenweald_Impact_Med_07.ogg",
+          "localPath": "sounds/wowhead/370965/166728-3500746.ogg"
+        },
+        {
+          "soundKitId": 166730,
+          "kitName": "Spell_Anima_Ardenweald_Loop_Missile_B_01",
+          "category": "state",
+          "fileId": 3588131,
+          "title": "Spell_Anima_Ardenweald_Loop_Missile_B_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/35/3588131/Spell_Anima_Ardenweald_Loop_Missile_B_01.ogg",
+          "localPath": "sounds/wowhead/370965/166730-3588131.ogg"
+        },
+        {
+          "soundKitId": 166730,
+          "kitName": "Spell_Anima_Ardenweald_Loop_Missile_B_01",
+          "category": "state",
+          "fileId": 3588133,
+          "title": "Spell_Anima_Ardenweald_Loop_Missile_B_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/37/3588133/Spell_Anima_Ardenweald_Loop_Missile_B_02.ogg",
+          "localPath": "sounds/wowhead/370965/166730-3588133.ogg"
+        },
+        {
+          "soundKitId": 166730,
+          "kitName": "Spell_Anima_Ardenweald_Loop_Missile_B_01",
+          "category": "state",
+          "fileId": 3618800,
+          "title": "Spell_Anima_Ardenweald_Loop_Missile_B_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/240/3618800/Spell_Anima_Ardenweald_Loop_Missile_B_03.ogg",
+          "localPath": "sounds/wowhead/370965/166730-3618800.ogg"
+        },
+        {
+          "soundKitId": 178938,
+          "kitName": "Spell_Anima_Ardenweald_Loop_Missile_B_03",
+          "category": "state",
+          "fileId": 3618800,
+          "title": "Spell_Anima_Ardenweald_Loop_Missile_B_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/240/3618800/Spell_Anima_Ardenweald_Loop_Missile_B_03.ogg",
+          "localPath": "sounds/wowhead/370965/178938-3618800.ogg"
+        }
+      ]
+    },
+    "375087": {
+      "spellId": 375087,
+      "name": "Dragonrage",
+      "pageTitle": "Dragonrage",
+      "url": "https://www.wowhead.com/spell=375087",
+      "removed": false,
+      "duration": 18,
+      "durationText": "18 seconds",
+      "cooldown": 120,
+      "cooldownText": "2 minutes",
+      "harvestedAt": "2026-12-03T01:37:36.161Z",
+      "files": [
+        {
+          "soundKitId": 207789,
+          "kitName": "10.0_MON_ProtoDragonFire_AttackExhale_01",
+          "category": "other",
+          "fileId": 4634908,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/28/4634908/10.ogg",
+          "localPath": "sounds/wowhead/375087/207789-4634908.ogg"
+        },
+        {
+          "soundKitId": 207789,
+          "kitName": "10.0_MON_ProtoDragonFire_AttackExhale_01",
+          "category": "other",
+          "fileId": 4634910,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/30/4634910/10.ogg",
+          "localPath": "sounds/wowhead/375087/207789-4634910.ogg"
+        },
+        {
+          "soundKitId": 207789,
+          "kitName": "10.0_MON_ProtoDragonFire_AttackExhale_01",
+          "category": "other",
+          "fileId": 4634912,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/32/4634912/10.ogg",
+          "localPath": "sounds/wowhead/375087/207789-4634912.ogg"
+        },
+        {
+          "soundKitId": 207789,
+          "kitName": "10.0_MON_ProtoDragonFire_AttackExhale_01",
+          "category": "other",
+          "fileId": 4634914,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/34/4634914/10.ogg",
+          "localPath": "sounds/wowhead/375087/207789-4634914.ogg"
+        },
+        {
+          "soundKitId": 207789,
+          "kitName": "10.0_MON_ProtoDragonFire_AttackExhale_01",
+          "category": "other",
+          "fileId": 4634916,
+          "title": "10",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/36/4634916/10.ogg",
+          "localPath": "sounds/wowhead/375087/207789-4634916.ogg"
+        },
+        {
+          "soundKitId": 218710,
+          "kitName": "FX_Turtle_Ground_Shake_Rumble_01",
+          "category": "other",
+          "fileId": 648389,
+          "title": "FX_Turtle_Ground_Shake_Rumble_01",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/197/648389/FX_Turtle_Ground_Shake_Rumble_01.ogg",
+          "localPath": "sounds/wowhead/375087/218710-648389.ogg"
+        },
+        {
+          "soundKitId": 218710,
+          "kitName": "FX_Turtle_Ground_Shake_Rumble_01",
+          "category": "other",
+          "fileId": 648391,
+          "title": "FX_Turtle_Ground_Shake_Rumble_02",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/199/648391/FX_Turtle_Ground_Shake_Rumble_02.ogg",
+          "localPath": "sounds/wowhead/375087/218710-648391.ogg"
+        },
+        {
+          "soundKitId": 218710,
+          "kitName": "FX_Turtle_Ground_Shake_Rumble_01",
+          "category": "other",
+          "fileId": 648393,
+          "title": "FX_Turtle_Ground_Shake_Rumble_03",
+          "url": "https://wow.zamimg.com/sound-ids/live/enus/201/648393/FX_Turtle_Ground_Shake_Rumble_03.ogg",
+          "localPath": "sounds/wowhead/375087/218710-648393.ogg"
+        }
+      ]
+    }
+  }
+}
