@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { decodeSegmentToMono16k, SAMPLE_RATE } from "./audio-utils.mjs";
-import { extractFrames } from "../../audio-dsp.js";
+import { decodeSegmentToMono16k } from "./audio-utils.mjs";
+import { fingerprintClip } from "../../landmark.js";
 
 const [, , audioPath, startArg, endArg] = process.argv;
 
@@ -11,5 +11,5 @@ if (!audioPath || startArg === undefined || endArg === undefined) {
 }
 
 const samples = await decodeSegmentToMono16k(audioPath, Number(startArg), Number(endArg));
-const features = extractFrames(samples, SAMPLE_RATE);
-process.stdout.write(JSON.stringify({ features }));
+const landmarks = fingerprintClip(samples);
+process.stdout.write(JSON.stringify({ landmarks }));

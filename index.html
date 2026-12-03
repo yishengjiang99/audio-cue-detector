@@ -85,12 +85,8 @@
             <label>User cue audio files<input id="cueFiles" type="file" accept="audio/*" multiple></label>
             <label>Player-authored strategy map<input id="actionMap" type="file" accept="application/json,.json"></label>
             <div class="row">
-              <label>Threshold<input id="threshold" type="range" min="0.65" max="0.98" step="0.01" value="0.86"></label>
-              <output id="thresholdValue">0.86</output>
-            </div>
-            <div class="row">
-              <label>Min match<input id="minMatch" type="range" min="48" max="192" step="16" value="80"></label>
-              <output id="minMatchValue">80 ms</output>
+              <label>Min matches<input id="minMatches" type="range" min="4" max="24" step="1" value="8"></label>
+              <output id="minMatchesValue">8</output>
             </div>
             <div class="row">
               <label>Refractory<input id="refractory" type="range" min="600" max="3000" step="100" value="1400"></label>
@@ -116,7 +112,7 @@
               <strong>Microphone only:</strong> Click <em>Choose Microphone</em> to grant browser access and lock input to a physical mic. Virtual loopback devices (BlackHole, VB-Cable, Stereo Mix, etc.) are excluded.
             </div>
             <div class="notice">
-              Load only audio clips and labels you are allowed to use. Fingerprints store derived features only; the app never uploads your audio.
+              Load only audio clips and labels you are allowed to use. Fingerprints store landmark hashes only; the app never uploads your audio.
             </div>
           </aside>
 
@@ -135,7 +131,7 @@
             </div>
             <div class="meters">
               <div><span class="label">Input level</span><meter id="inputLevel" min="0" max="1" value="0"></meter></div>
-              <div><span class="label">Strategy score</span><meter id="bestScore" min="0" max="1" value="0"></meter></div>
+              <div><span class="label">Match strength</span><meter id="bestScore" min="0" max="1" value="0"></meter></div>
             </div>
             <div class="log-header">
               <h2>Events</h2>
@@ -150,7 +146,7 @@
         <div class="library-grid">
           <aside class="panel controls">
             <h2>Cue Library</h2>
-            <p class="subtle">Manage labeled examples. Export fingerprints (features + labels only) for backup or sharing.</p>
+            <p class="subtle">Manage labeled examples. Export fingerprints (landmark hashes + labels only) for backup or sharing.</p>
             <div class="button-row">
               <button id="loadPreset" class="primary">Load Wowhead preset</button>
               <button id="exportFingerprints">Export Fingerprints</button>

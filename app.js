@@ -5,7 +5,7 @@ import {
   suggestAlignmentOffset,
   buildAudioEnvelope,
 } from "./combat-log.js";
-import { extractFrames } from "./audio-dsp.js";
+import { fingerprintClip, LandmarkMatcher } from "./landmark.js";
 
 const LOOPBACK_DEVICE_PATTERN = /loopback|blackhole|soundflower|vb-audio|virtual|cable output|stereo mix|what u hear|aggregate device|multi[- ]output|monitor of/i;
 
@@ -13,6 +13,7 @@ const ANALYSIS_SAMPLE_RATE = 16000;
 const PRESET_URL = "./presets/wowhead-fingerprints.json";
 const SPOKEN_PHRASE = { PUSH: "Attack", PULL: "Run" };
 const SELF_TRIGGER_GUARD_MS = 300;
+const LIVE_CAPTURE_SAMPLES = ANALYSIS_SAMPLE_RATE * 4;
 
 class AdvisoryAudioQueue {
   constructor(audioContext) {
@@ -103,7 +104,10 @@ const state = {
   microphoneReady: false,
   source: null,
   cues: [],
-  liveCapture: [],
+  liveCapture: [],          // recent 16 kHz chunks from the worklet (~4 s)
+  matcher: null,            // LandmarkMatcher over the cue library
+  analyser: null,
+  spectrumRaf: 0,
   lastHitByCue: new Map(),
   lastActionAt: { PUSH: -Infinity, PULL: -Infinity, NEUTRAL: -Infinity },
   suppressUntil: 0,
@@ -140,8 +144,8 @@ const el = Object.fromEntries(
   [
     "audioState", "cueCount", "serviceState", "chooseMicrophone", "deviceSelect",
     "microphoneState",
-    "cueFiles", "actionMap", "threshold", "thresholdValue", "minMatch",
-    "minMatchValue", "refractory", "refractoryValue", "globalCooldown",
+    "cueFiles", "actionMap", "minMatches", "minMatchesValue",
+    "refractory", "refractoryValue", "globalCooldown",
     "globalCooldownValue", "startService", "stopService", "decision",
     "inputLevel", "bestScore", "eventLog", "clearLog", "playTone",
     "waveformCanvas", "spectrumCanvas", "recordLiveCue", "cueLibrary",
@@ -234,29 +238,20 @@ async function ensureWorklet() {
   state.workletReady = true;
 }
 
-function syncWorkletConfig() {
-  if (!state.workletNode) return;
-  state.workletNode.port.postMessage({
-    type: "config",
-    threshold: Number(el.threshold.value),
-    minFrames: Math.max(1, Math.ceil(Number(el.minMatch.value) / 16)),
-  });
+function cueGroup(cue) {
+  return cue.metadata?.spellId != null ? `spell:${cue.metadata.spellId}` : cue.id;
 }
 
-function syncWorkletCues() {
-  if (!state.workletNode) return;
-  state.workletNode.port.postMessage({
-    type: "cues",
-    cues: state.cues.map(({ label, action, features, metadata }) => ({
-      label,
-      action: normalizeAction(action),
-      features,
-      role: metadata?.role || null,
-      key: metadata?.spellId != null ? `spell:${metadata.spellId}` : label,
-      spellName: metadata?.spellName || label,
-      buffDuration: metadata?.buffDuration ?? null,
-    })),
-  });
+/* Rebuild the landmark index whenever the cue library changes. */
+function rebuildMatcher() {
+  const cues = state.cues
+    .filter((cue) => cue.landmarks?.length)
+    .map((cue) => ({ landmarks: cue.landmarks, group: cueGroup(cue), cue }));
+  state.matcher = cues.length ? new LandmarkMatcher(cues, { minMatches: Number(el.minMatches.value) }) : null;
+}
+
+function syncMatcherConfig() {
+  state.matcher?.setMinMatches(Number(el.minMatches.value));
 }
 
 function setMicrophoneState(text) {
@@ -351,13 +346,14 @@ async function decodeToMono16k(arrayBuffer) {
   return rendered;
 }
 
-async function cueFeaturesFromBuffer(buffer) {
-  return extractFrames(buffer.getChannelData(0), buffer.sampleRate);
+/* Buffers here are always 16 kHz mono (decodeToMono16k, live capture, session slices). */
+async function cueLandmarksFromBuffer(buffer) {
+  return fingerprintClip(buffer.getChannelData(0));
 }
 
-async function cueFeatures(file) {
+async function cueLandmarks(file) {
   const rendered = await decodeToMono16k(await file.arrayBuffer());
-  return cueFeaturesFromBuffer(rendered);
+  return cueLandmarksFromBuffer(rendered);
 }
 
 function analyzeStereoBalance(buffer) {
@@ -383,20 +379,20 @@ async function loadCueFiles(files) {
   await ensureAudioContext();
   setService("Indexing");
   for (const file of files) {
-    const features = await cueFeatures(file);
-    if (!features.length) continue;
+    const landmarks = await cueLandmarks(file);
+    if (!landmarks.length) continue;
     state.cues.push({
       id: cueId(),
       label: file.name.replace(/\.[^.]+$/, ""),
       action: inferAction(file.name),
-      features,
+      landmarks,
       source: "file",
       metadata: { fileName: file.name },
       createdAt: Date.now(),
     });
   }
   refreshCueUI();
-  syncWorkletCues();
+  rebuildMatcher();
   setService("Idle");
   updateControlStates();
 }
@@ -473,12 +469,48 @@ function drawSpectrum(freqData) {
   }
 }
 
-function handleWorkletMetrics(message) {
-  el.inputLevel.value = Math.min(1, message.rms * 8);
-  el.bestScore.value = message.bestScore;
-  if (message.waveform) drawWaveform(message.waveform);
-  if (message.spectrum) drawSpectrum(message.spectrum);
-  if (message.capture) state.liveCapture = Array.from(message.capture);
+function appendLiveCapture(samples) {
+  state.liveCapture.push(samples);
+  let total = state.liveCapture.reduce((sum, chunk) => sum + chunk.length, 0);
+  while (total - state.liveCapture[0].length >= LIVE_CAPTURE_SAMPLES) total -= state.liveCapture.shift().length;
+}
+
+function liveCaptureSamples() {
+  const out = new Float32Array(state.liveCapture.reduce((sum, chunk) => sum + chunk.length, 0));
+  let offset = 0;
+  for (const chunk of state.liveCapture) { out.set(chunk, offset); offset += chunk.length; }
+  return out;
+}
+
+function drawSpectrumLoop() {
+  if (!state.analyser) return;
+  const bins = new Uint8Array(state.analyser.frequencyBinCount);
+  state.analyser.getByteFrequencyData(bins);
+  drawSpectrum(bins);
+  state.spectrumRaf = window.requestAnimationFrame(drawSpectrumLoop);
+}
+
+/* 16 kHz mic chunk from the worklet → visuals, capture ring, landmark matching. */
+function handleWorkletSamples({ samples, rms }) {
+  el.inputLevel.value = Math.min(1, rms * 8);
+  drawWaveform(samples);
+  appendLiveCapture(samples);
+  if (!state.matcher) return;
+  const { verdicts, bestCount } = state.matcher.push(samples);
+  el.bestScore.value = Math.min(1, bestCount / state.matcher.minMatches);
+  for (const hit of verdicts) {
+    const { cue } = state.matcher.cues[hit.cueIndex];
+    handleWorkletVerdict({
+      label: cue.label,
+      action: cue.action,
+      role: cue.metadata?.role || null,
+      key: cueGroup(cue),
+      spellName: cue.metadata?.spellName || cue.label,
+      buffDuration: cue.metadata?.buffDuration ?? null,
+      score: hit.score,
+      matches: hit.matches,
+    });
+  }
 }
 
 /* Show + speak a recommendation, honoring the per-action global cooldown. */
@@ -585,9 +617,7 @@ function handleWorkletVerdict(verdict) {
 }
 
 function handleWorkletMessage(event) {
-  const message = event.data;
-  if (message.type === "metrics") handleWorkletMetrics(message);
-  if (message.type === "verdict") handleWorkletVerdict(message);
+  if (event.data?.type === "samples") handleWorkletSamples(event.data);
 }
 
 /* Keep the phone screen awake while coaching so the browser doesn't suspend audio. */
@@ -638,11 +668,16 @@ async function start() {
 
   state.workletNode.port.onmessage = handleWorkletMessage;
   state.source.connect(state.workletNode);
+  state.analyser = state.audioContext.createAnalyser();
+  state.analyser.fftSize = 512;
+  state.source.connect(state.analyser);
+  state.liveCapture = [];
+  drawSpectrumLoop();
   state.workletNode.connect(state.muteGain);
   state.muteGain.connect(state.audioContext.destination);
 
-  syncWorkletConfig();
-  syncWorkletCues();
+  syncMatcherConfig();
+  rebuildMatcher();
 
   el.startService.disabled = true;
   el.stopService.disabled = false;
@@ -660,6 +695,9 @@ function stop() {
   state.source?.disconnect();
   state.source = null;
   state.liveCapture = [];
+  window.cancelAnimationFrame(state.spectrumRaf);
+  state.analyser?.disconnect();
+  state.analyser = null;
   state.advisoryQueue?.clear();
   state.lastHitByCue.clear();
   clearDefensiveTimers();
@@ -726,7 +764,7 @@ async function playCueAudio(cue) {
 function deleteCue(id) {
   state.cues = state.cues.filter((cue) => cue.id !== id);
   refreshCueUI();
-  syncWorkletCues();
+  rebuildMatcher();
 }
 
 function relabelCue(id) {
@@ -739,15 +777,15 @@ function relabelCue(id) {
   cue.label = label.trim() || cue.label;
   cue.action = normalizeAction(action);
   refreshCueUI();
-  syncWorkletCues();
+  rebuildMatcher();
 }
 
 function exportFingerprints() {
   const payload = {
     version: 1,
     exportedAt: new Date().toISOString(),
-    cues: state.cues.map(({ label, action, features, metadata, source }) => ({
-      label, action: normalizeAction(action), features, metadata, source,
+    cues: state.cues.map(({ label, action, landmarks, metadata, source }) => ({
+      label, action: normalizeAction(action), landmarks, metadata, source,
     })),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -765,15 +803,19 @@ function importFingerprintPayload(payload) {
   if (!Array.isArray(cues)) return 0;
   const loadedPresetIds = new Set(state.cues.map((cue) => cue.metadata?.presetId).filter(Boolean));
   let added = 0;
+  let legacy = 0;
   for (const entry of cues) {
-    if (!entry.features?.length) continue;
+    if (!entry.landmarks?.length) {
+      if (entry.features?.length) legacy += 1;
+      continue;
+    }
     const presetId = entry.metadata?.presetId;
     if (presetId && loadedPresetIds.has(presetId)) continue;
     state.cues.push({
       id: cueId(),
       label: entry.label || "Imported cue",
       action: normalizeAction(entry.action),
-      features: entry.features,
+      landmarks: entry.landmarks,
       metadata: entry.metadata || {},
       source: entry.source || "import",
       createdAt: Date.now(),
@@ -781,7 +823,10 @@ function importFingerprintPayload(payload) {
     added += 1;
   }
   refreshCueUI();
-  syncWorkletCues();
+  rebuildMatcher();
+  if (legacy && el.libraryStatus) {
+    el.libraryStatus.textContent = `Skipped ${legacy} old mel-feature cues; re-export them from source audio.`;
+  }
   return added;
 }
 
@@ -809,23 +854,23 @@ async function openRecordDialog() {
 
 async function saveLiveRecording() {
   // The worklet's capture ring is always at the analysis rate, whatever the context rate is.
-  const samples = Float32Array.from(state.liveCapture.slice(-Math.round(ANALYSIS_SAMPLE_RATE * 1.2)));
+  const samples = liveCaptureSamples().slice(-Math.round(ANALYSIS_SAMPLE_RATE * 1.5));
   const buffer = state.audioContext.createBuffer(1, samples.length, ANALYSIS_SAMPLE_RATE);
   buffer.copyToChannel(samples, 0);
-  const features = await cueFeaturesFromBuffer(buffer);
+  const landmarks = await cueLandmarksFromBuffer(buffer);
   const blob = bufferToWavBlob(buffer);
   state.cues.push({
     id: cueId(),
     label: el.recordLabel.value.trim() || "Live clip",
     action: normalizeAction(el.recordAction.value),
-    features,
+    landmarks,
     audioBlob: blob,
     metadata: { notes: el.recordNotes.value.trim() },
     source: "live",
     createdAt: Date.now(),
   });
   refreshCueUI();
-  syncWorkletCues();
+  rebuildMatcher();
 }
 
 function bufferToWavBlob(buffer) {
@@ -976,8 +1021,8 @@ async function generateProposals() {
     const slice = buffer.getChannelData(0).slice(startSample, endSample);
     const sliceBuffer = state.audioContext.createBuffer(1, slice.length, buffer.sampleRate);
     sliceBuffer.copyToChannel(slice, 0);
-    const features = await cueFeaturesFromBuffer(sliceBuffer);
-    if (!features.length) continue;
+    const landmarks = await cueLandmarksFromBuffer(sliceBuffer);
+    if (!landmarks.length) continue;
 
     const stereo = analyzeStereoBalance(sliceBuffer);
     const label = eventToLabel(event);
@@ -985,7 +1030,7 @@ async function generateProposals() {
       id: cueId(),
       label,
       action: inferAction(label),
-      features,
+      landmarks,
       audioBlob: bufferToWavBlob(sliceBuffer),
       start,
       end,
@@ -1062,7 +1107,7 @@ async function confirmProposal() {
   if (!proposal) return;
   const start = Number(el.proposalStart.value);
   const end = Number(el.proposalEnd.value);
-  let features = proposal.features;
+  let landmarks = proposal.landmarks;
   let audioBlob = proposal.audioBlob;
 
   const buffer = state.session.audioBuffer;
@@ -1072,7 +1117,7 @@ async function confirmProposal() {
     const slice = buffer.getChannelData(0).slice(startSample, endSample);
     const sliceBuffer = state.audioContext.createBuffer(1, slice.length, buffer.sampleRate);
     sliceBuffer.copyToChannel(slice, 0);
-    features = await cueFeaturesFromBuffer(sliceBuffer);
+    landmarks = await cueLandmarksFromBuffer(sliceBuffer);
     audioBlob = bufferToWavBlob(sliceBuffer);
   }
 
@@ -1080,7 +1125,7 @@ async function confirmProposal() {
     id: cueId(),
     label: el.proposalLabel.value.trim() || proposal.label,
     action: normalizeAction(el.proposalAction.value),
-    features,
+    landmarks,
     audioBlob,
     metadata: {
       ...proposal.metadata,
@@ -1093,7 +1138,7 @@ async function confirmProposal() {
   state.session.proposals = state.session.proposals.filter((item) => item.id !== proposal.id);
   renderProposals();
   refreshCueUI();
-  syncWorkletCues();
+  rebuildMatcher();
 }
 
 function activateTab(tabName) {
@@ -1147,13 +1192,9 @@ el.actionMap.addEventListener("change", async (event) => {
   const [file] = event.target.files;
   if (file) state.actionMap = normalizeActionMap(JSON.parse(await file.text()));
 });
-el.threshold.addEventListener("input", () => {
-  el.thresholdValue.textContent = Number(el.threshold.value).toFixed(2);
-  syncWorkletConfig();
-});
-el.minMatch.addEventListener("input", () => {
-  el.minMatchValue.textContent = `${el.minMatch.value} ms`;
-  syncWorkletConfig();
+el.minMatches.addEventListener("input", () => {
+  el.minMatchesValue.textContent = el.minMatches.value;
+  syncMatcherConfig();
 });
 el.refractory.addEventListener("input", () => { el.refractoryValue.textContent = `${el.refractory.value} ms`; });
 el.attackLead.addEventListener("input", () => { el.attackLeadValue.textContent = `${Number(el.attackLead.value).toFixed(1)} s`; });

@@ -2,7 +2,7 @@
 """Offline YouTube arena-audio training pipeline (Python).
 
 Downloads user-listed VOD audio with yt-dlp, slices labeled segments with ffmpeg,
-and fingerprints them by delegating to the shared Node audio-dsp extractor so
+and fingerprints them by delegating to the shared Node landmark.js fingerprinter so
 output matches the browser coach import format.
 """
 
@@ -82,7 +82,7 @@ def fingerprint_segment(audio_path: Path, start: float, end: float) -> list:
         check=True,
     )
     payload = json.loads(result.stdout)
-    return payload["features"]
+    return payload["landmarks"]
 
 
 def train_from_manifest(manifest_path: Path) -> Path:
@@ -119,16 +119,16 @@ def train_from_manifest(manifest_path: Path) -> Path:
                 continue
 
             print(f"  Fingerprint {label} ({start}s – {end}s)")
-            features = fingerprint_segment(audio_path, start, end)
-            if not features:
-                print(f"    No features extracted for {label}")
+            landmarks = fingerprint_segment(audio_path, start, end)
+            if not landmarks:
+                print(f"    No landmarks extracted for {label}")
                 continue
 
             cues.append(
                 {
                     "label": label,
                     "action": normalize_action(segment.get("action", "NEUTRAL")),
-                    "features": features,
+                    "landmarks": landmarks,
                     "metadata": {
                         "sourceUrl": url,
                         "sourceTitle": source.get("title", ""),
@@ -144,14 +144,15 @@ def train_from_manifest(manifest_path: Path) -> Path:
                 {
                     "videoId": video_id,
                     "label": label,
-                    "frames": len(features),
+                    "landmarks": len(landmarks),
                     "start": start,
                     "end": end,
                 }
             )
 
     payload = {
-        "version": 1,
+        "version": 2,
+        "format": "landmarks",
         "exportedAt": datetime.now(timezone.utc).isoformat(),
         "training": {
             "pipeline": "python",

@@ -3,9 +3,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractFrames } from "../audio-dsp.js";
+import { fingerprintClip } from "../landmark.js";
 import {
-  SAMPLE_RATE,
   decodeSegmentToMono16k,
   downloadYoutubeAudio,
   fileExists,
@@ -69,16 +68,16 @@ async function trainFromManifest(manifestPath) {
 
       console.log(`  Fingerprint ${segment.label} (${start}s – ${end}s)`);
       const samples = await decodeSegmentToMono16k(audioPath, start, end);
-      const features = extractFrames(samples, SAMPLE_RATE);
-      if (!features.length) {
-        console.warn(`    No features extracted for ${segment.label}`);
+      const landmarks = fingerprintClip(samples);
+      if (!landmarks.length) {
+        console.warn(`    No landmarks extracted for ${segment.label}`);
         continue;
       }
 
       cues.push({
         label: segment.label,
         action: normalizeAction(segment.action),
-        features,
+        landmarks,
         metadata: {
           sourceUrl: source.url,
           sourceTitle: source.title || "",
@@ -89,12 +88,13 @@ async function trainFromManifest(manifestPath) {
         },
         source: "youtube-train",
       });
-      report.push({ videoId, label: segment.label, frames: features.length, start, end });
+      report.push({ videoId, label: segment.label, landmarks: landmarks.length, start, end });
     }
   }
 
   const payload = {
-    version: 1,
+    version: 2,
+    format: "landmarks",
     exportedAt: new Date().toISOString(),
     training: {
       pipeline: "node",
