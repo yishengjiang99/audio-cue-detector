@@ -11,7 +11,9 @@
     "serve": "node bin/audio-cue-coach.js",
     "test:e2e": "playwright test",
     "train:youtube": "node training/youtube-train.mjs training/sources.example.json",
-    "train:youtube:py": "python3 training/youtube_train.py training/sources.example.json"
+    "train:youtube:py": "python3 training/youtube_train.py training/sources.example.json",
+    "harvest:wowhead": "node training/wowhead-harvest.mjs training/wowhead-spells.json",
+    "train:wowhead": "node training/wowhead-fingerprint.mjs training/wowhead-spells.json"
   },
   "devDependencies": {
     "@playwright/test": "^1.53.0"
