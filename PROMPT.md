@@ -25,8 +25,9 @@ The app should detect simple strategic audio cues from the game and recommend on
 ## Data & Training Boundaries
 
 - Allowed: User-provided audio clips, browser-captured audio (with explicit permission), user-exported combat logs, user-authored labels/action maps, manually exported notes.
-- Strictly forbidden: Datamining, reverse-engineering, or parsing the WoW binary / CASC assets. Do not redistribute any Blizzard audio.
-- Fingerprints / models (if added) must store only derived numeric features + user labels — never raw copyrighted audio.
+- Strictly forbidden: Datamining, reverse-engineering, or parsing the WoW binary / CASC assets.
+- Spell sound clips downloaded from Wowhead spell pages are committed under `training/sounds/wowhead/` (the owner's decision). The Pages deploy excludes them; the app ships only the fingerprint preset.
+- Raw VOD and user recordings stay out of git.
 
 ## Recommendation Model
 

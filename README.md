@@ -2,10 +2,19 @@
 
 **Production:** https://yishengjiang99.github.io/audio-cue-detector/
 
-Browser-native advisory audio cue matching using Web Audio. It helps a human
-player react to user-provided cues with `PUSH`, `PULL`, or `NEUTRAL`
-recommendations. It does not attach to World of Warcraft, read game memory,
-inspect packets, send inputs, infer hidden state, or redistribute audio.
+An audio-only companion for retail WoW arena (Midnight). You open the web page
+on your **phone** and set it next to your PC speakers while you play. It listens
+for spell sounds and talks back:
+
+- **“Run”** when an enemy offensive cooldown is heard (Recklessness,
+  Combustion, Pillar of Frost…).
+- **“Attack”** when an enemy defensive wears off. The page hears Ice Block,
+  Divine Shield, Cloak… being cast, counts down the buff, and calls as it ends.
+- **“Attack”** right away when crowd control on a healer is heard
+  (Polymorph, Cyclone, Fear, Hex).
+
+It does not attach to World of Warcraft, read game memory, inspect packets,
+send inputs, or infer hidden state.
 
 **Advisory only.** This tool coaches human decisions from audio you provide or
 route into the browser. It never automates gameplay.
@@ -18,6 +27,9 @@ app.js              Detection, library management, session workflow
 combat-log.js       WoW combat log parser and alignment helpers
 styles.css          Dark-themed UI styles
 actions.example.json  Example strategy substring map
+presets/wowhead-fingerprints.json  Built-in spell library (fingerprints + roles)
+training/wowhead-*  Wowhead spell-sound harvester + fingerprinter
+training/sounds/wowhead/  Harvested spell clips + harvest.json (committed)
 bin/audio-cue-coach.js  Local static file server
 training/           Optional Node.js / Python YouTube fingerprint trainers
 package.json        npm start / audio-cue-coach bin entry
@@ -66,7 +78,41 @@ https://yishengjiang99.github.io/audio-cue-detector/
 
 Select a **microphone**, click **Choose Microphone** to grant browser access,
 load local cue audio files and an optional player-authored strategy map, then
-start detection.
+start detection. The hero **Start** button does all of this in one tap: it loads
+the built-in Wowhead spell library, asks for the mic, and starts listening.
+
+## Phone Companion Setup
+
+1. On your phone, open https://yishengjiang99.github.io/audio-cue-detector/.
+   Microphone access needs HTTPS, so use the Pages URL rather than the local dev
+   server.
+2. Play WoW through your **PC speakers**, not headphones, so the phone can hear
+   the game. Put the phone near a speaker.
+3. Tap **Start Live Coach** and allow the microphone. The screen stays awake
+   while the coach runs.
+4. Calls play through the phone speaker, or one earbud. Settings on Live Coach:
+   - **Spoken words**: turn off to get tones instead (high = Attack, low = Run).
+   - **Also say the spell name**, e.g. “Run, Combustion”.
+   - **Attack lead**: how early “Attack” is called before a defensive ends
+     (default 0.5 s).
+
+While a call is playing, the page ignores what the mic hears, so it doesn't
+react to its own voice.
+
+## Built-in Spell Library (Wowhead)
+
+`presets/wowhead-fingerprints.json` covers 2–3 key spells per class from
+`training/wowhead-spells.json`. Each spell has a role:
+
+| Role | Example | Call |
+|------|---------|------|
+| `threat` | Recklessness, Combustion, Metamorphosis | “Run” immediately |
+| `defensive` | Ice Block, Divine Shield, Cloak of Shadows | “Attack” at cast + buff duration − lead |
+| `cc` | Polymorph, Cyclone, Fear, Hex | “Attack” immediately |
+
+Buff durations are scraped from each spell's Wowhead page. To rebuild the
+library, or to change roles and spells, see `training/README.md`
+(`npm run harvest:wowhead`, then `npm run train:wowhead`).
 
 ## Microphone Input Only
 
@@ -129,8 +175,12 @@ example.
 - User notes, reviews, or manually exported data that do not require extracting
   hidden game state or game assets.
 
-Do not datamine, reverse engineer, parse CASC assets, or bundle Blizzard/game
-audio. Fingerprints store only user-generated numeric features and labels.
+Do not datamine, reverse engineer, or parse CASC assets.
+
+Spell sound clips downloaded from Wowhead's spell pages are **committed** under
+`training/sounds/wowhead/` so the preset can be rebuilt reproducibly. The repo
+owner chose this, and they remain Blizzard's audio. The GitHub Pages deploy
+excludes that folder, so the live site serves only the fingerprint preset.
 
 ## YouTube Training (Node.js / Python, optional)
 
@@ -173,8 +223,8 @@ normalized to `PUSH` and `PULL`.
 - Lower **Threshold** to catch quieter or less exact matches.
 - Raise **Threshold** to reduce false positives in noisy arena audio.
 - Lower **Min match** to reduce latency; raise it for stabler matches.
-- **Refractory** spaces out repeated detections (currently a global cooldown across
-  all cues; per-cue refractory is planned).
+- **Refractory** spaces out repeated detections of the *same* spell. Every
+  sound variant of one spell counts as that spell.
 - **Global cooldown** spaces out repeated `PUSH` or `PULL` recommendations
   across different cues.
 - Build a focused library: enemy cooldowns → `PULL`, go windows → `PUSH`,
@@ -185,7 +235,9 @@ normalized to `PUSH` and `PULL`.
 - Live input is microphone-only; game audio must reach the mic acoustically or via speaker playback.
 - Matching is interpretable spectral similarity, not a full ML classifier.
 - Default threshold (`0.86`) is untuned — expect to adjust for your room, speakers, and mic.
-- Cue library is in-memory only; reload clears cues unless you re-import fingerprints.
+- Cue library is in-memory only. Reloading clears custom cues; the Wowhead preset reloads with one tap.
+- Wowhead clips are clean, isolated sounds. Through a phone mic in a real room they mix with everything else, so expect lower scores and tune the threshold.
+- “Defensive down” is timed from the cast sound plus the buff duration. A dispelled or cancelled buff still waits for the full timer.
 - Detection has not been validated in real arena conditions; e2e tests use a mocked mic.
 - Highest-scoring cue wins with no margin check when PUSH and PULL cues score similarly.
 - Combat-log alignment is manual/semi-automatic; clock drift may require offset tweaks.

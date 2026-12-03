@@ -14,7 +14,7 @@ This is a **browser-native advisory audio coach** for WoW Solo Shuffle. It must 
 - Attach to the WoW process or read game memory
 - Inspect packets or infer hidden game state
 - Send keystrokes, clicks, or automate gameplay
-- Parse CASC assets or redistribute Blizzard audio
+- Parse CASC assets or datamine the client
 
 Allowed work: Web Audio analysis, user-provided cue files, browser-captured **microphone** audio (no loopback), user-exported combat logs, and fingerprint export/import (numeric features + labels only).
 
@@ -73,6 +73,10 @@ commit unless the user explicitly asks to hold changes local.
 | `audio-dsp.js` | Shared mel/FFT helpers for cue indexing |
 | `combat-log.js` | WoW combat log parser and timeline alignment helpers |
 | `actions.example.json` | Example player-authored strategy substring map |
+| `presets/wowhead-fingerprints.json` | Built-in spell library loaded by Start / Load Wowhead preset |
+| `training/wowhead-spells.json` | Spell list + roles (threat / defensive / cc) |
+| `training/wowhead-harvest.mjs` | Visible-Chrome Wowhead harvester (prints `CAPTCHA_WAIT` for a human) |
+| `training/wowhead-fingerprint.mjs` | Builds the preset from `training/sounds/wowhead/` |
 | `bin/audio-cue-coach.js` | Node static file server for local dev |
 | `PROMPT.md` | Product/architecture continuation prompt |
 | `README.md` | User-facing setup and usage |
@@ -99,4 +103,5 @@ Browser microphone permission requires manual verification in the opened page.
 - Live input is microphone-only; loopback/system output devices are excluded by design.
 - Combat-log ↔ audio alignment is manual/semi-automatic; offset tuning may be needed per session.
 - Stereo and Advanced Combat Logging position hints are approximate metadata only.
-- `.gitignore` excludes user audio files and generated index JSON — do not commit copyrighted game audio.
+- `.gitignore` excludes user audio files and generated index JSON. Exception: the repo owner chose to commit the Wowhead spell clips in `training/sounds/wowhead/` (un-ignored in `.gitignore`). `pages.yml` excludes that folder from the deploy.
+- Phone companion: the Pages URL is the supported phone entry point because the mic needs HTTPS. The game must play through PC speakers.

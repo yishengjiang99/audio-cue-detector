@@ -12,6 +12,16 @@ The allowed direction is a separate advisory webpage that listens to a
 user-chosen **microphone** and emits human-facing guidance such as `PUSH`,
 `PULL`, or `NEUTRAL`. Loopback/system output capture is not supported.
 
+## Product Goal (2026-12-02)
+
+An **audio-only phone companion**. The player opens the Pages URL on their phone,
+next to the PC speakers, while playing retail WoW arena (Midnight). The phone mic
+hears spell sounds:
+- An enemy offensive cooldown (`threat`) → it says **“Run”**.
+- An enemy defensive (`defensive`) → a countdown of the buff duration, then
+  **“Attack”** as it ends.
+- Crowd control on a healer (`cc`) → **“Attack”** right away.
+
 ## Current Direction
 
 Browser-native Web Audio implementation only. No Python, Swift, Docker, or ffmpeg
@@ -30,6 +40,7 @@ clicks **Choose Microphone**, loopback/virtual devices are filtered out.
 | Safety & perf | `61f15f1`, `0e09b3c` | Microphone-only input; AudioWorklet live detection; advisory tone queue |
 | Quality & deploy | `f213a87`, `71fb4db`, `4e08ba7` | GitHub Pages; Playwright e2e (mocked mic); CI workflow |
 | Training & polish | `cef6aa6`, `0e24d57` | YouTube VOD fingerprint trainers; 2400-rating hero landing |
+| Phone companion | (this pass) | Wowhead spell library, role-based Run/Attack speech, defensive timers, wake lock, worklet resampling |
 
 Early Docker artifacts were removed on pivot; no stale runtime path remains.
 
@@ -49,6 +60,24 @@ Early Docker artifacts were removed on pivot; no stale runtime path remains.
 - `.github/workflows/e2e.yml`: Playwright e2e on push/PR to `main`.
 - `training/`: optional Node.js / Python YouTube VOD fingerprint trainers.
 - `README.md`, `agent.md`, `PROMPT.md`: user and agent documentation.
+- Wowhead spell library:
+  - `training/wowhead-spells.json`: spell list and roles.
+  - `training/wowhead-harvest.mjs`: visible-Chrome harvester with a human captcha step.
+  - `training/wowhead-fingerprint.mjs`: builds `presets/wowhead-fingerprints.json`.
+  - Clips and `harvest.json` are committed in `training/sounds/wowhead/` (owner's decision) and excluded from Pages by `pages.yml`.
+- Phone companion in `app.js` / `cue-processor.js`:
+  - Calls are routed by role: `threat` → speak “Run”; `cc` → speak “Attack”;
+    `defensive` → `setTimeout` for buff duration − Attack lead, then “Attack”.
+  - Speech via `speechSynthesis`, with tones as a fallback.
+  - Mic verdicts are ignored while a call is speaking.
+  - Refractory is per spell (`lastHitByCue`); hero Start auto-loads the preset;
+    Screen Wake Lock keeps the phone awake.
+  - The worklet resamples device-rate input to 16 kHz with a 4th-order low-pass
+    plus linear interpolation, for iOS/Firefox where `sampleRate: 16000` is
+    ignored or rejected.
+  - Scoring caps templates at 48 frames and checks every 2nd match length, so
+    about 100 preset cues fit the audio-thread budget.
+- Labels render through `textContent`, fixing HTML injection from imported labels.
 
 Detection uses rolling Web Audio feature windows with refractory gating and global
 action cooldown. User-facing output is `PUSH`, `PULL`, `NEUTRAL`.
@@ -83,8 +112,14 @@ selection, cue upload, and status grid. **Not tested:**
 
 ### Code / doc mismatches
 
-- README describes "per-cue refractory" but `handleWorkletVerdict` in `app.js` uses a
-  single global `state.lastHitAt` cooldown for all cues.
+- ~~Global refractory~~: fixed. Refractory is per spell (`state.lastHitByCue`).
+- The worklet scoring (length stride 2, 48-frame cap) now differs slightly from
+  `audio-dsp.js scoreSequence` (stride 1, no cap). Fingerprint extraction is
+  still identical.
+- Wowhead clips are clean, isolated sounds; phone-mic scores in a real room are
+  not yet measured.
+- “Defensive down” is a timer from the cast sound. A dispel or early cancel is
+  not detected.
 - `cue-processor.js` duplicates ~90 lines of mel/FFT/scoring from `audio-dsp.js`
   (AudioWorklet cannot import ES modules the same way). No automated parity test;
   drift could cause false negatives.

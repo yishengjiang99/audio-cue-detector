@@ -84,9 +84,11 @@ Production app: https://yishengjiang99.github.io/audio-cue-detector/
 - Use only VODs and segments you are allowed to study (your uploads, creator
   permission, commentary/review use you are comfortable with).
 - Downloaded audio stays in `training/downloads/` (gitignored).
-- Committed artifacts are **numeric fingerprints + your labels** — never raw
-  copyrighted audio.
-- Do not datamine WoW client assets or redistribute Blizzard audio.
+- YouTube VOD audio stays local. Only numeric fingerprints and your labels are
+  committed.
+- Wowhead spell clips are the exception: they are committed under
+  `training/sounds/wowhead/` (see below) and excluded from the Pages deploy.
+- Do not datamine WoW client assets.
 
 ## Suggested workflow for 2400 Solo Shuffle
 
@@ -96,3 +98,41 @@ Production app: https://yishengjiang99.github.io/audio-cue-detector/
 3. Run Node or Python trainer → import fingerprints.
 4. Validate with **microphone** pointed at speakers while replaying short clips,
    or refine labels in **Analysis Session** when you have a matching combat log.
+## Wowhead spell library (retail / Midnight)
+
+Builds `presets/wowhead-fingerprints.json`, the built-in library that the
+phone companion loads when you tap **Start**.
+
+1. **Pick spells:** edit `training/wowhead-spells.json`. Each spell has a
+   `role`:
+   - `threat`: enemy offensive cooldown → “Run”.
+   - `defensive`: enemy defensive → “Attack” when the buff ends.
+   - `cc`: crowd control on a healer → “Attack”.
+
+   Set `buffDuration` on a spell to override the duration scraped from
+   Wowhead.
+2. **Harvest:** run `npm run harvest:wowhead`.
+   - A visible Chrome window, using a persistent profile in
+     `training/.chrome-profile/`, opens each `https://www.wowhead.com/spell=<id>`
+     page one at a time, 4–8 s apart.
+   - It reads the page's **Sounds** listview (`g_listviews.sounds`, with sound
+     kits and `wow.zamimg.com` file URLs) and the Spell Details
+     **Duration** / **Cooldown**.
+   - It downloads up to 8 clips per spell into
+     `training/sounds/wowhead/<spellId>/<soundKitId>-<fileId>.ogg` and records
+     everything in `training/sounds/wowhead/harvest.json`.
+   - **Captcha:** the harvester prints `CAPTCHA_WAIT <url>` and waits up to
+     5 min. Solve the challenge in the Chrome window and it continues.
+   - Options:
+     - `--only=1719,642`: harvest only these spells.
+     - `--force`: re-fetch spells already harvested.
+     - `--discover`: dump raw page data to
+       `training/downloads/wowhead/_discover.json`.
+3. **Fingerprint:** run `npm run train:wowhead`.
+   - It decodes every clip at 16 kHz mono and keeps the cast, impact and
+     precast sounds. Looping “state” sounds and clips longer than 4 s are
+     skipped.
+   - It writes the preset and prints, per spell, how many cues were made and
+     what was skipped.
+4. Commit the clips, `harvest.json`, and the preset. The Pages workflow
+   excludes `training/sounds/` from the deployed site.
