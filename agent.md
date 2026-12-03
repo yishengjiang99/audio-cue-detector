@@ -70,7 +70,8 @@ commit unless the user explicitly asks to hold changes local.
 |------|---------|
 | `app.js` | Main thread UI, advisory audio queue, worklet wiring, session workflow |
 | `cue-processor.js` | `AudioWorkletProcessor` live analysis in `process()` |
-| `audio-dsp.js` | Shared mel/FFT helpers for cue indexing |
+| `landmark.js` | Landmark (peak-pair hash) fingerprinting + live matcher, shared by app and training |
+| `audio-dsp.js` | FFT used by `landmark.js` |
 | `combat-log.js` | WoW combat log parser and timeline alignment helpers |
 | `actions.example.json` | Example player-authored strategy substring map |
 | `presets/wowhead-fingerprints.json` | Built-in spell library loaded by Start / Load Wowhead preset |

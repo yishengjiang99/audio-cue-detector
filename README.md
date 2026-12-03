@@ -130,22 +130,24 @@ supported.
 ### Live Coach
 
 - Real-time waveform and spectrum visualizers.
-- Live mic analysis in an `AudioWorkletProcessor` `process()` callback; verdicts
-  post to the main thread.
-- Main-thread advisory audio queue plays PUSH (high tone) / PULL (low tone) cues
-  in order.
-- Mel-spectral fingerprint matching against your cue library.
-- Tunable threshold, minimum match window, per-cue refractory period, and
-  global action cooldown.
-- Optional advisory tones for `PUSH` / `PULL`.
-- **Record Example from Live** captures the last ~1.2 s of input while the
+- An `AudioWorkletProcessor` resamples the mic to 16 kHz and streams 128 ms
+  chunks to the main thread.
+- **Landmark fingerprinting** (`landmark.js`), the same technique Shazam uses:
+  - It finds spectrogram peaks, pairs nearby peaks into hashes, and reports a
+    clip when enough hashes agree on one time offset.
+  - Spell sounds are fixed recordings, so this matches them exactly while
+    ignoring other game audio.
+- Tunable **Min matches** (default 8), per-spell refractory, global action
+  cooldown, and Attack lead.
+- Spoken calls (“Run” / “Attack”) or tones.
+- **Record Example from Live** captures the last ~1.5 s of input while the
   service is running.
 
 ### Cue Library
 
 - View, play (when audio blob is available), relabel, and delete cues.
-- **Export Fingerprints** — JSON with labels, actions, and numeric features
-  only (no copyrighted audio).
+- **Export Fingerprints**: JSON with labels, actions and landmark hashes only
+  (no audio). Older mel-feature exports are skipped on import.
 - **Import Fingerprints** — merge exported libraries from another machine.
 
 ### Analysis Session
@@ -220,9 +222,11 @@ normalized to `PUSH` and `PULL`.
 
 ## Tuning for 2400 Solo Shuffle
 
-- Lower **Threshold** to catch quieter or less exact matches.
-- Raise **Threshold** to reduce false positives in noisy arena audio.
-- Lower **Min match** to reduce latency; raise it for stabler matches.
+- **Min matches** is how many landmark hashes must agree before a call:
+  - Lower it (5–6) to catch quieter sounds, at the cost of occasional false
+    calls.
+  - Raise it in a loud room.
+  - On VOD tests, 8 gave zero false alarms.
 - **Refractory** spaces out repeated detections of the *same* spell. Every
   sound variant of one spell counts as that spell.
 - **Global cooldown** spaces out repeated `PUSH` or `PULL` recommendations
@@ -233,10 +237,13 @@ normalized to `PUSH` and `PULL`.
 ## Limitations
 
 - Live input is microphone-only; game audio must reach the mic acoustically or via speaker playback.
-- Matching is interpretable spectral similarity, not a full ML classifier.
-- Default threshold (`0.86`) is untuned — expect to adjust for your room, speakers, and mic.
+- Landmarks match the exact recordings in the library. Sounds not harvested
+  (other variants, other spells) are not detected.
+- On an injection test (`training/detect-vod.mjs --inject --room`), the
+  simulated phone path caught about 50–88% of spells, with a median call 0.5–0.6 s
+  after the sound starts. Detection has not been validated with a real phone.
 - Cue library is in-memory only. Reloading clears custom cues; the Wowhead preset reloads with one tap.
-- Wowhead clips are clean, isolated sounds. Through a phone mic in a real room they mix with everything else, so expect lower scores and tune the threshold.
+- Wowhead clips are clean, isolated sounds. Reverb and speaker band-limits remove peaks, so loud rooms or distant phones lower recall.
 - “Defensive down” is timed from the cast sound plus the buff duration. A dispelled or cancelled buff still waits for the full timer.
 - Detection has not been validated in real arena conditions; e2e tests use a mocked mic.
 - Highest-scoring cue wins with no margin check when PUSH and PULL cues score similarly.

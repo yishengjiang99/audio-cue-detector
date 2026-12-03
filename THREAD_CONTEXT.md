@@ -49,8 +49,9 @@ Early Docker artifacts were removed on pivot; no stale runtime path remains.
 - `index.html`: tabbed UI (Live Coach, Cue Library, Analysis Session) with 2400 hero landing.
 - `app.js`: main-thread UI, advisory audio queue, worklet message handling, session workflow.
 - `cue-processor.js`: `AudioWorkletProcessor` analysis in `process()`, posts verdicts to main thread.
-- `audio-dsp.js`: shared feature extraction for cue indexing.
-- Mel-spectral matching, waveform/spectrum visualizers, cue library, live recording,
+- `audio-dsp.js`: FFT used by `landmark.js`.
+- `landmark.js`: peak-pair hashing + offset-voting matcher (browser + Node).
+- Landmark fingerprint matching (`landmark.js`), waveform/spectrum visualizers, cue library, live recording,
   fingerprint export/import, combat-log session workflow.
 - `combat-log.js`: WoW combat log parser and timeline alignment helpers.
 - `styles.css`: dark-themed UI.
@@ -90,7 +91,7 @@ Analysis Sessions require user review before examples enter the cue library.
 
 - E2e tests use a mocked microphone (`tests/helpers/media-mock.js`); no commit covers
   actual arena mic capture.
-- Default threshold (`0.86`) is untuned for noisy speaker-room audio.
+- Default Min matches (8) is tuned on VOD injection, not on a real phone.
 - Browser microphone permission still needs manual verification in the opened page.
 
 ### Test coverage holes
@@ -113,16 +114,12 @@ selection, cue upload, and status grid. **Not tested:**
 ### Code / doc mismatches
 
 - ~~Global refractory~~: fixed. Refractory is per spell (`state.lastHitByCue`).
-- The worklet scoring (length stride 2, 48-frame cap) now differs slightly from
-  `audio-dsp.js scoreSequence` (stride 1, no cap). Fingerprint extraction is
-  still identical.
 - Wowhead clips are clean, isolated sounds; phone-mic scores in a real room are
   not yet measured.
 - “Defensive down” is a timer from the cast sound. A dispel or early cancel is
   not detected.
-- `cue-processor.js` duplicates ~90 lines of mel/FFT/scoring from `audio-dsp.js`
-  (AudioWorklet cannot import ES modules the same way). No automated parity test;
-  drift could cause false negatives.
+- Matching runs on the main thread (`landmark.js`); the worklet only resamples.
+  App and training tools share the same module, so the two can't drift apart.
 
 ### Recommendation logic limitations
 
@@ -229,3 +226,44 @@ spectrally similar to many spell sounds. Next step: replace it with
 landmark/peak-pair audio fingerprinting. Spell sounds are fixed samples
 replayed verbatim, which suits that technique. Re-run `detect-vod.mjs --inject`
 to compare.
+
+## Landmark Matcher (replaces mel matcher, 2026-12-02)
+
+The owner decided that matching parsed sound effects against the harvested
+clips is the main mechanism, and the mel-cosine approach was deleted
+(worklet scoring, `extractFrames`, `scoreSequence`, `live-matcher.mjs`).
+
+`landmark.js`:
+- 16 kHz audio, 512-point FFT, 8 ms hop.
+- Peaks are local maxima over ±40 ms × ±188 Hz, 8 dB above the frame mean,
+  at most 4 per frame.
+- Each peak pairs with up to 6 later peaks within 16–400 ms and ±1.5 kHz, giving
+  hashes of (f1, f2, dt).
+- A clip is reported when at least 8 hashes agree on one offset (±1 frame)
+  within 2.5 s.
+- Once a sound instance is reported, its later hits are consumed. Cues matching
+  the same moment with fewer hits are dropped, so shared files (Divine Shield /
+  BoP) produce one call.
+
+Injection results, 2 VODs, `minMatches` 8:
+
+| Path | Recall +6/0/−6 dB | False alarms on clean VOD | Median latency |
+|------|-------------------|---------------------------|----------------|
+| Direct mix | 94–100% / 93–100% / 100% | 0.1–0.9 / min | 0.7–0.8 s |
+| `--room` (speaker + reverb + mic noise + drift) | 58–88% / 46–67% / 50–67% | 0 / min | 0.5–0.6 s |
+| `--holdout` (variant not in library) | ~11% | | |
+
+Settings tried and rejected:
+- `hashFreqShift: 1` (coarser frequency cells): slightly more recall, but
+  17–240 false alarms/min.
+- `pairMaxDt` 25 or 35: latency ~0.4 s, but lower recall.
+
+Known confusions:
+- Blessing of Protection ↔ Divine Shield share sound files, so they can't be
+  told apart.
+- Barkskin ↔ Aspect of the Turtle.
+
+Next steps:
+- Validate on a real phone next to speakers.
+- Record in-room examples with **Record Example from Live**; they are
+  fingerprinted the same way.

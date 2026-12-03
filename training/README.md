@@ -63,7 +63,7 @@ Writes `training/output/fingerprints-<timestamp>.json`.
 
 ## Python trainer
 
-Delegates fingerprint math to the shared Node `audio-dsp.js` extractor:
+Delegates fingerprint math to the shared `landmark.js` (via Node):
 
 ```bash
 python3 training/youtube_train.py training/sources.json
@@ -77,7 +77,7 @@ Production app: https://yishengjiang99.github.io/audio-cue-detector/
 
 1. Open the app → **Cue Library** → **Import Fingerprints**
 2. Select the JSON from `training/output/`
-3. Review labels/actions; tune threshold on **Live Coach**
+3. Review labels/actions; tune **Min matches** on **Live Coach**
 
 ## Data boundaries
 
@@ -136,3 +136,23 @@ phone companion loads when you tap **Start**.
      what was skipped.
 4. Commit the clips, `harvest.json`, and the preset. The Pages workflow
    excludes `training/sounds/` from the deployed site.
+
+## Testing detection on arena VODs
+
+`training/detect-vod.mjs` runs the phone's landmark matcher (`landmark.js`)
+over recorded audio.
+
+```bash
+# What the phone would say on a VOD (prints YouTube timestamp links to check by ear)
+node training/detect-vod.mjs training/downloads/<id>.webm
+
+# Recall test: mix library clips into real arena audio at +6/0/-6 dB
+node training/detect-vod.mjs --inject training/downloads/<id>.webm
+#   --room       simulate laptop speaker + room reverb + phone mic noise/clock drift
+#   --holdout    remove each injected clip's own fingerprint (unknown-variant test)
+#   --min-matches=8
+```
+
+Tuning: `LANDMARK_OVERRIDES='{"pairMaxDt":25}'` overrides `LANDMARK` settings
+in both `train:wowhead` and `detect-vod`. Rebuild the preset with the same
+overrides, and copy any winning values into `landmark.js`.

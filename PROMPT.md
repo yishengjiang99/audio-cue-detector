@@ -33,7 +33,7 @@ The app should detect simple strategic audio cues from the game and recommend on
 
 Frame the system as an **advisory cue matcher / strategy scorer**. Compare live audio features against user-authored examples and output PUSH / PULL / NEUTRAL.
 
-- Prefer simple, interpretable matching (e.g., time-domain stats + spectral similarity) over complex ML unless it adds clear value.
+- Matching uses landmark fingerprinting against harvested spell clips (`landmark.js`): spectrogram peak pairs hashed and verified by a consistent time offset. It replaced the earlier mel-cosine matcher, which failed on real arena audio.
 - Support a training feedback loop: users should be able to record short clips during/after gameplay and label them easily.
 
 **Non-goals**: Full ML classifier, real-time action automation, hidden state inference, or perfect accuracy. Focus on helpful, tunable cues that augment human decision-making.
@@ -82,7 +82,7 @@ Support an **optional offline training pipeline** (not browser runtime) for buil
 **Core flow**:
 - User maintains a manifest (`training/sources.json`) of YouTube URLs plus labeled time ranges (`start`, `end`, `label`, `action`).
 - Node trainer (`training/youtube-train.mjs`) or Python trainer (`training/youtube_train.py`) downloads audio via `yt-dlp`, slices with `ffmpeg`, extracts the same mel fingerprints as `audio-dsp.js`.
-- Output JSON (features + labels only) imports into the browser cue library.
+- Output JSON (landmark hashes + labels only) imports into the browser cue library.
 
 **Constraints**:
 - Downloaded audio stays gitignored under `training/downloads/`.
