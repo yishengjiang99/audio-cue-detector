@@ -109,6 +109,15 @@
           worklet.__e2ePatched = true;
         }
       }
+
+      // The fake stream is not a real MediaStream; hand back an inert source node.
+      createMediaStreamSource(stream) {
+        try {
+          return super.createMediaStreamSource(stream);
+        } catch {
+          return { mediaStream: stream, connect: (target) => target, disconnect() {} };
+        }
+      }
     }
 
     window.AudioContext = PatchedAudioContext;
