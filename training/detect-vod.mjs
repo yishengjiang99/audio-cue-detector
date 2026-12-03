@@ -2,16 +2,20 @@
 /*
  * Test spell-sound detection on recorded arena audio (e.g. YouTube VODs).
  *
- *   node training/detect-vod.mjs <audio...> [--threshold=0.86] [--inject] [--json=out.json]
+ *   node training/detect-vod.mjs <audio...> [--min-matches=8] [--inject] [--json=out.json]
  *
- * Scan mode (default): runs the phone's matcher (training/lib/live-matcher.mjs,
- * a replica of cue-processor.js) over the audio and prints every call the phone
- * would make ("Run" / "Attack"), with YouTube timestamp links for checking.
+ * Scan mode (default): runs the phone's landmark matcher (landmark.js, the same
+ * module app.js uses) over the audio and prints every call the phone would make
+ * ("Run" / "Attack"), with YouTube timestamp links for checking.
  *
- * --inject: VODs have no ground truth, so this mixes HELD-OUT Wowhead clips
- * (their own fingerprints removed from the library) into the real arena audio
- * at known times and SNRs (+6 / 0 / -6 dB vs local background), then measures
- * recall, confusions and false alarms.
+ * --inject: VODs have no ground truth, so this mixes Wowhead clips into the real
+ * arena audio at known times and SNRs (+6 / 0 / -6 dB vs local background), then
+ * measures recall, confusions and false alarms. The game plays exactly these
+ * files, so by default the injected clip is in the library.
+ *   --holdout  remove each injected clip's own fingerprint (other variants only)
+ *   --room     simulate the phone path on the whole mix: laptop-speaker band
+ *              limits (250 Hz–6 kHz), ~0.35 s room reverb, mic noise, and a
+ *              ±0.3% speaker/mic clock mismatch
  */
 
 import { spawn } from "node:child_process";
@@ -19,13 +23,17 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeFileToMono16k } from "./lib/audio-utils.mjs";
-import { CallPolicy, HOP, LiveMatcher, RATE } from "./lib/live-matcher.mjs";
+import { LANDMARK, LandmarkMatcher } from "../landmark.js";
+
+// Tuning hook: LANDMARK_OVERRIDES='{"pairMaxDt":25}' (must match the preset build).
+Object.assign(LANDMARK, JSON.parse(process.env.LANDMARK_OVERRIDES || "{}"));
+const RATE = LANDMARK.rate;
+const CHUNK = 2048; // ~128 ms, the block size app.js receives from the worklet
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PRESET = path.join(ROOT, "presets", "wowhead-fingerprints.json");
 const HARVEST = path.join(__dirname, "sounds", "wowhead", "harvest.json");
-const WINDOW = 512;
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -33,8 +41,11 @@ const opt = (name, fallback) => {
   return hit ? hit.split("=")[1] : fallback;
 };
 const files = args.filter((arg) => !arg.startsWith("--"));
-const threshold = Number(opt("threshold", 0.86));
+const minMatches = Number(opt("min-matches", 8));
+
 const inject = args.includes("--inject");
+const holdout = args.includes("--holdout");
+const room = args.includes("--room");
 const jsonOut = opt("json", null);
 
 const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -49,24 +60,51 @@ function mulberry32(seed) {
   };
 }
 
-/* Run the matcher over 16 kHz samples, hop by hop, exactly like the worklet. */
+/* Run the landmark matcher over 16 kHz samples in worklet-sized chunks, like app.js. */
 function runMatcher(samples, cues) {
-  const matcher = new LiveMatcher(cues, { threshold });
+  const matcher = new LandmarkMatcher(cues, { minMatches });
   const verdicts = [];
   const bestBySpell = new Map();
-  for (let end = WINDOW; end <= samples.length; end += HOP) {
-    const { verdict, perCue } = matcher.analyze(samples.subarray(end - WINDOW, end));
-    const timeSec = end / RATE;
-    if (perCue) {
-      for (let c = 0; c < perCue.length; c += 1) {
-        const spell = cues[c].metadata.spellName;
-        const prev = bestBySpell.get(spell);
-        if (!prev || perCue[c] > prev.score) bestBySpell.set(spell, { score: perCue[c], timeSec });
-      }
+  for (let start = 0; start < samples.length; start += CHUNK) {
+    const { verdicts: found, frame } = matcher.push(samples.subarray(start, Math.min(samples.length, start + CHUNK)));
+    const timeSec = (frame * LANDMARK.hop + LANDMARK.fftSize) / RATE;
+    for (const v of found) {
+      const cue = cues[v.cueIndex];
+      verdicts.push({ timeSec, cue, score: v.matches });
+      const spell = cue.metadata.spellName;
+      const prev = bestBySpell.get(spell);
+      if (!prev || v.matches > prev.score) bestBySpell.set(spell, { score: v.matches, timeSec });
     }
-    if (verdict) verdicts.push({ timeSec, cue: cues[verdict.cueIndex], score: verdict.score });
   }
   return { verdicts, bestBySpell };
+}
+
+/* Mirrors app.js handleWorkletVerdict + fireAction: per-spell refractory, per-action global cooldown. */
+class CallPolicy {
+  constructor({ refractoryMs = 1400, globalCooldownMs = 2000, attackLeadSec = 0.5 } = {}) {
+    Object.assign(this, { refractoryMs, globalCooldownMs, attackLeadSec });
+    this.lastHit = new Map();
+    this.lastAction = { PUSH: -Infinity, PULL: -Infinity };
+  }
+
+  /* Returns the call the phone would make now (or a scheduled one), or null. */
+  onVerdict(cue, timeSec, score) {
+    const ms = timeSec * 1000;
+    const key = cue.metadata?.spellId != null ? `spell:${cue.metadata.spellId}` : cue.label;
+    if (ms - (this.lastHit.get(key) ?? -Infinity) <= this.refractoryMs) return null;
+    this.lastHit.set(key, ms);
+    const role = cue.metadata?.role;
+    const spell = cue.metadata?.spellName || cue.label;
+    if (role === "defensive") {
+      const duration = Number(cue.metadata?.buffDuration) || 8;
+      return { kind: "scheduled", say: "Attack", atSec: timeSec + Math.max(0, duration - this.attackLeadSec), spell, role, score };
+    }
+    const action = role === "threat" ? "PULL" : role === "cc" ? "PUSH" : cue.action;
+    if (action !== "PUSH" && action !== "PULL") return null;
+    if (ms - this.lastAction[action] <= this.globalCooldownMs) return null;
+    this.lastAction[action] = ms;
+    return { kind: "now", say: action === "PULL" ? "Run" : "Attack", atSec: timeSec, spell, role, score };
+  }
 }
 
 function toCalls(verdicts) {
@@ -100,11 +138,50 @@ async function scan(file, cues) {
   for (const call of calls) {
     const link = id ? `  https://youtu.be/${id}?t=${Math.max(0, Math.floor(call.atSec - (call.kind === "scheduled" ? 0 : 2)))}` : "";
     const when = call.kind === "scheduled" ? `${fmt(call.atSec)} (heard ${call.spell} → timer)` : fmt(call.atSec);
-    console.log(`  ${when.padEnd(34)} "${call.say}"  ${call.spell} [${call.role}] score=${call.score.toFixed(3)}${link}`);
+    console.log(`  ${when.padEnd(34)} "${call.say}"  ${call.spell} [${call.role}] matches=${call.score}${link}`);
   }
   const top = [...bestBySpell.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 8);
-  console.log("  top spell scores (any time):", top.map(([s, v]) => `${s} ${v.score.toFixed(3)}@${fmt(v.timeSec)}`).join(", "));
+  console.log("  strongest verdicts per spell:", top.map(([s, v]) => `${s} ${v.score}@${fmt(v.timeSec)}`).join(", "));
   return { file, minutes, verdicts: verdicts.length, calls, top };
+}
+
+/* Rough speaker → room → phone-mic path. */
+function simulateRoom(input, rand) {
+  const biquad = (x, type, freq) => {
+    const w0 = 2 * Math.PI * freq / RATE, alpha = Math.sin(w0) / Math.SQRT2, cos = Math.cos(w0), a0 = 1 + alpha;
+    const b = type === "lp" ? [(1 - cos) / 2, 1 - cos, (1 - cos) / 2] : [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2];
+    const [b0, b1, b2] = b.map((v) => v / a0), a1 = -2 * cos / a0, a2 = (1 - alpha) / a0;
+    const y = new Float32Array(x.length);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i += 1) {
+      const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+    }
+    return y;
+  };
+  // Clock mismatch: resample by a random factor within ±0.3 %.
+  const ratio = 1 + (rand() - 0.5) * 0.006;
+  const drifted = new Float32Array(Math.floor(input.length / ratio));
+  for (let i = 0; i < drifted.length; i += 1) {
+    const pos = i * ratio, i0 = Math.floor(pos), f = pos - i0;
+    drifted[i] = (input[i0] || 0) * (1 - f) + (input[i0 + 1] || 0) * f;
+  }
+  let y = biquad(biquad(drifted, "hp", 250), "lp", 6000);
+  // Sparse reverb: early reflections plus an exponentially decaying tail (RT60 ≈ 0.35 s).
+  const taps = [[0, 1]];
+  for (let i = 0; i < 60; i += 1) {
+    const delay = Math.floor((0.003 + rand() * 0.35) * RATE);
+    taps.push([delay, (rand() - 0.5) * 0.6 * Math.exp(-6.9 * delay / RATE / 0.35)]);
+  }
+  const wet = new Float32Array(y.length);
+  for (const [delay, gain] of taps) {
+    for (let i = delay; i < y.length; i += 1) wet[i] += y[i - delay] * gain;
+  }
+  let energy = 0;
+  for (let i = 0; i < wet.length; i += 97) energy += wet[i] * wet[i];
+  const noise = Math.sqrt(energy / (wet.length / 97)) * 0.05; // mic noise ~26 dB below program
+  for (let i = 0; i < wet.length; i += 1) wet[i] += (rand() * 2 - 1) * noise;
+  return wet;
 }
 
 async function injectionTest(file, preset) {
@@ -123,7 +200,7 @@ async function injectionTest(file, preset) {
   const injectables = [];
   for (const [spellId, list] of bySpell) {
     const pick = list[Math.floor(rand() * list.length)];
-    const seen = list.length < 2;
+    const seen = !holdout || list.length < 2;
     if (!seen) heldOut.add(pick.metadata.presetId);
     const [, , kitId, fileId] = pick.metadata.presetId.split(":");
     const fileEntry = harvest.spells[spellId].files.find((f) => String(f.fileId) === fileId && String(f.soundKitId) === kitId);
@@ -140,7 +217,7 @@ async function injectionTest(file, preset) {
   let k = 0;
   for (let t = 4; t + 3 < durationSec; t += 9, k += 1) {
     const item = order[k % order.length];
-    const snr = snrs[Math.floor(k / order.length) % snrs.length];
+    const snr = snrs[k % snrs.length];
     const clip = await decodeFileToMono16k(path.join(__dirname, item.localPath));
     const clipLen = Math.min(clip.length, 3 * RATE);
     const start = Math.floor(t * RATE);
@@ -156,8 +233,8 @@ async function injectionTest(file, preset) {
     events.push({ ...item, t, snr, end: t + clipLen / RATE });
   }
 
-  const base = runMatcher(background, cues).verdicts;
-  const { verdicts } = runMatcher(mixed, cues);
+  const base = runMatcher(room ? simulateRoom(background, rand) : background, cues).verdicts;
+  const { verdicts } = runMatcher(room ? simulateRoom(mixed, rand) : mixed, cues);
   const inWindow = (v, e) => v.timeSec >= e.t && v.timeSec <= Math.min(e.end, e.t + 2) + 0.3;
   const results = events.map((event) => {
     const near = verdicts.filter((v) => inWindow(v, event));
@@ -166,11 +243,12 @@ async function injectionTest(file, preset) {
     return { ...event, hit: Boolean(hit), latencyMs: hit ? Math.round((hit.timeSec - event.t) * 1000) : null, score: hit?.score ?? null, confusedWith };
   });
   const outside = verdicts.filter((v) => !events.some((e) => inWindow(v, e)));
+  if (process.env.DEBUG_OUTSIDE) for (const v of outside.slice(0, 15)) { const e = events.filter((x) => x.t <= v.timeSec).at(-1); console.log(`    outside ${v.timeSec.toFixed(2)}s ${v.cue.metadata.spellName} m=${v.score}; last injected ${e?.spell} @${e?.t}s ends ${e?.end.toFixed(2)}`); }
   const minutes = durationSec / 60;
 
   const pct = (list) => (list.length ? `${Math.round(100 * list.filter((r) => r.hit).length / list.length)}% (${list.filter((r) => r.hit).length}/${list.length})` : "n/a");
-  console.log(`\n=== INJECTION TEST on ${path.basename(file)} (${minutes.toFixed(1)} min background, threshold ${threshold})`);
-  console.log(`injected ${results.length} clips; ${heldOut.size} spells tested with their clip held out of the library`);
+  console.log(`\n=== INJECTION TEST on ${path.basename(file)} (${minutes.toFixed(1)} min background, min matches ${minMatches})`);
+  console.log(`injected ${results.length} clips; ${heldOut.size} spells held out of the library${room ? "; ROOM simulation on" : ""}`);
   for (const snr of snrs) console.log(`  recall @ ${snr >= 0 ? "+" : ""}${snr} dB: ${pct(results.filter((r) => r.snr === snr))}`);
   console.log(`  recall held-out clips: ${pct(results.filter((r) => !r.seen))}   seen (single-clip spells): ${pct(results.filter((r) => r.seen))}`);
   for (const role of ["threat", "defensive", "cc"]) console.log(`  recall ${role}: ${pct(results.filter((r) => r.role === role))}`);
@@ -181,16 +259,16 @@ async function injectionTest(file, preset) {
   console.log(`  false alarms on clean VOD: ${base.length} (${(base.length / minutes).toFixed(1)}/min); outside injections in mixed: ${outside.length}`);
   const missed = results.filter((r) => !r.hit && r.snr >= 0).map((r) => `${r.spell}${r.seen ? "*" : ""}@${r.snr}dB`);
   if (missed.length) console.log(`  missed at ≥0 dB: ${missed.join(", ")}`);
-  return { file, threshold, results, falseAlarmsClean: base.length, minutes };
+  return { file, minMatches, results, falseAlarmsClean: base.length, minutes };
 }
 
 async function main() {
   if (!files.length) {
-    console.error("Usage: node training/detect-vod.mjs <audio...> [--threshold=0.86] [--inject] [--json=out.json]");
+    console.error("Usage: node training/detect-vod.mjs <audio...> [--min-matches=8] [--inject] [--json=out.json]");
     process.exit(1);
   }
   const preset = JSON.parse(await readFile(PRESET, "utf8"));
-  console.log(`Preset: ${preset.cues.length} cues, ${new Set(preset.cues.map((c) => c.metadata.spellId)).size} spells; threshold ${threshold}`);
+  console.log(`Preset: ${preset.cues.length} cues, ${new Set(preset.cues.map((c) => c.metadata.spellId)).size} spells; min matches ${minMatches}`);
   const report = [];
   for (const file of files) {
     report.push(inject ? await injectionTest(file, preset) : await scan(file, preset.cues));

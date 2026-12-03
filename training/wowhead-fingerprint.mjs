@@ -3,8 +3,8 @@
  * Turn harvested Wowhead spell sounds (training/sounds/wowhead)
  * into a fingerprint-only preset: presets/wowhead-fingerprints.json.
  *
- * The preset holds numeric mel features + labels + spell metadata (no audio).
- * Features come from the same extractFrames() the browser uses.
+ * The preset holds landmark hashes ([hash, frame] peak pairs) + labels + spell
+ * metadata (no audio). Hashes come from the same landmark.js the browser uses.
  *
  * Usage: node training/wowhead-fingerprint.mjs [manifest]
  */
@@ -12,7 +12,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractFrames } from "../audio-dsp.js";
+import { LANDMARK, fingerprintClip } from "../landmark.js";
+
+// Tuning hook: LANDMARK_OVERRIDES='{"pairMaxDt":25}' (must match detect-vod / app).
+Object.assign(LANDMARK, JSON.parse(process.env.LANDMARK_OVERRIDES || "{}"));
 import { SAMPLE_RATE, decodeFileToMono16k, requireTools } from "./lib/audio-utils.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -47,8 +50,8 @@ async function main() {
       row.skipped.push(`no duration on Wowhead — using ${DEFAULT_DEFENSIVE_SEC}s default`);
     }
 
-    // Only the onset matters (extractFrames keeps ~1.3 s; the phone matches ~0.8 s), so long
-    // clips are fine. Looping "state" sounds are used only when a spell has nothing else.
+    // fingerprintClip uses the first 3 s of each clip. Looping "state" sounds are used only
+    // when a spell has nothing else.
     const hasOneShot = entry.files.some((file) => USABLE_CATEGORIES.has(file.category));
     for (const file of entry.files) {
       if (!USABLE_CATEGORIES.has(file.category) && hasOneShot) {
@@ -57,15 +60,15 @@ async function main() {
       }
       const samples = await decodeFileToMono16k(path.join(__dirname, file.localPath));
       const seconds = samples.length / SAMPLE_RATE;
-      const features = extractFrames(samples, SAMPLE_RATE);
-      if (features.length < 4) {
-        row.skipped.push(`${file.title} (too short/quiet: ${features.length} frames)`);
+      const landmarks = fingerprintClip(samples);
+      if (landmarks.length < 10) {
+        row.skipped.push(`${file.title} (too few landmarks: ${landmarks.length})`);
         continue;
       }
       cues.push({
         label: `${spell.name} (${spell.class}) · ${file.category}`,
         action: ROLE_ACTION[spell.role] || "NEUTRAL",
-        features: features.map((frame) => frame.map(round)),
+        landmarks,
         source: "wowhead",
         metadata: {
           presetId: `wowhead:${spell.spellId}:${file.soundKitId}:${file.fileId}`,
@@ -89,7 +92,8 @@ async function main() {
 
   await mkdir(path.dirname(PRESET_PATH), { recursive: true });
   await writeFile(PRESET_PATH, JSON.stringify({
-    version: 1,
+    version: 2,
+    format: "landmarks",
     exportedAt: new Date().toISOString(),
     training: { pipeline: "wowhead", game: "retail", expansion: manifest.expansion || "", spellCount: report.filter((r) => r.cues).length },
     cues,
