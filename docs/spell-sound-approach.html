@@ -82,6 +82,9 @@ ol.flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-
 ol.flow li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: grid; gap: 0.35rem; align-content: start; }
 ol.flow li::before { content: "Step " counter(step); font: 500 0.72rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 ol.flow li p { font-size: 0.9rem; color: var(--muted); }
+details { display: grid; gap: 0.75rem; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.25rem 0; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
@@ -134,9 +137,69 @@ footer { margin-top: 2rem; font-size: 0.85rem; color: var(--muted); border-top: 
     <li><h3>Pick spells</h3><p>Two or three per class (40 spells), each tagged threat, defensive or cc.</p></li>
     <li><h3>Open pages by hand</h3><p>A visible Chrome window loads one page every 4–8 s. If a captcha appears, a person solves it.</p></li>
     <li><h3>Read the page</h3><p>Sound kits and file URLs come from the Sounds list; duration and cooldown come from Spell Details.</p></li>
-    <li><h3>Download</h3><p>182 <code>.ogg</code> clips, up to 8 per spell, saved alongside a <code>harvest.json</code> index.</p></li>
+    <li><h3>Download</h3><p>191 <code>.ogg</code> clips, up to 8 per spell, saved alongside a <code>harvest.json</code> index.</p></li>
     <li><h3>Fingerprint</h3><p>Each clip becomes a list of landmark hashes. That gives 165 cues; the app ships only the hashes.</p></li>
   </ol>
+
+  <h3>What was parsed</h3>
+  <dl class="params wide">
+    <div><dt>Spells</dt><dd>40 across 13 classes (20 threat, 16 defensive, 4 cc), all with at least one cue</dd></div>
+    <div><dt>Sound kits · clips downloaded</dt><dd>84 kits · 191 clips</dd></div>
+    <div><dt>Cues fingerprinted</dt><dd>165 (26 looping sounds skipped)</dd></div>
+    <div><dt>Landmark hashes</dt><dd>165,919</dd></div>
+    <div><dt>Defensives with a buff duration</dt><dd>16 of 16</dd></div>
+    <div><dt>Spells with only spell-specific sounds</dt><dd>18 of 40</dd></div>
+  </dl>
+  <details class="wide">
+    <summary>All 40 spells</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Class</th><th>Spell</th><th class="num">ID</th><th>Role</th><th class="num">Clips</th><th class="num">Cues</th><th class="num">Generic or shared</th><th>Duration</th></tr></thead>
+        <tbody>
+<tr><td>Warrior</td><td>Recklessness</td><td class="num mono">1719</td><td>threat</td><td class="num">4</td><td class="num">4</td><td class="num">1</td><td>12 seconds</td></tr>
+<tr><td>Warrior</td><td>Avatar</td><td class="num mono">107574</td><td>threat</td><td class="num">1</td><td class="num">1</td><td class="num">–</td><td>24 seconds</td></tr>
+<tr><td>Warrior</td><td>Spell Reflection</td><td class="num mono">23920</td><td>defensive</td><td class="num">1</td><td class="num">1</td><td class="num">–</td><td>5 seconds</td></tr>
+<tr><td>Paladin</td><td>Avenging Wrath</td><td class="num mono">31884</td><td>threat</td><td class="num">4</td><td class="num">4</td><td class="num">–</td><td>20 seconds</td></tr>
+<tr><td>Paladin</td><td>Divine Shield</td><td class="num mono">642</td><td>defensive</td><td class="num">7</td><td class="num">7</td><td class="num">6</td><td>8 seconds</td></tr>
+<tr><td>Paladin</td><td>Blessing of Protection</td><td class="num mono">1022</td><td>defensive</td><td class="num">8</td><td class="num">8</td><td class="num">7</td><td>10 seconds</td></tr>
+<tr><td>Hunter</td><td>Trueshot</td><td class="num mono">288613</td><td>threat</td><td class="num">1</td><td class="num">1</td><td class="num">–</td><td>15 seconds</td></tr>
+<tr><td>Hunter</td><td>Bestial Wrath</td><td class="num mono">19574</td><td>threat</td><td class="num">1</td><td class="num">1</td><td class="num">–</td><td>15 seconds</td></tr>
+<tr><td>Hunter</td><td>Aspect of the Turtle</td><td class="num mono">186265</td><td>defensive</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td>8 seconds</td></tr>
+<tr><td>Rogue</td><td>Shadow Blades</td><td class="num mono">121471</td><td>threat</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td>12 seconds</td></tr>
+<tr><td>Rogue</td><td>Adrenaline Rush</td><td class="num mono">13750</td><td>threat</td><td class="num">3</td><td class="num">3</td><td class="num">–</td><td>15 seconds</td></tr>
+<tr><td>Rogue</td><td>Cloak of Shadows</td><td class="num mono">31224</td><td>defensive</td><td class="num">5</td><td class="num">5</td><td class="num">–</td><td>5 seconds</td></tr>
+<tr><td>Priest</td><td>Power Infusion</td><td class="num mono">10060</td><td>threat</td><td class="num">5</td><td class="num">5</td><td class="num">–</td><td>15 seconds</td></tr>
+<tr><td>Priest</td><td>Pain Suppression</td><td class="num mono">33206</td><td>defensive</td><td class="num">5</td><td class="num">5</td><td class="num">–</td><td>8 seconds</td></tr>
+<tr><td>Death Knight</td><td>Pillar of Frost</td><td class="num mono">51271</td><td>threat</td><td class="num">8</td><td class="num">3</td><td class="num">3</td><td>12 seconds</td></tr>
+<tr><td>Death Knight</td><td>Anti-Magic Shell</td><td class="num mono">48707</td><td>defensive</td><td class="num">5</td><td class="num">5</td><td class="num">–</td><td>5 seconds</td></tr>
+<tr><td>Death Knight</td><td>Icebound Fortitude</td><td class="num mono">48792</td><td>defensive</td><td class="num">2</td><td class="num">2</td><td class="num">–</td><td>8 seconds</td></tr>
+<tr><td>Shaman</td><td>Ascendance</td><td class="num mono">114050</td><td>threat</td><td class="num">8</td><td class="num">8</td><td class="num">2</td><td>15 seconds</td></tr>
+<tr><td>Shaman</td><td>Spirit Link Totem</td><td class="num mono">98008</td><td>defensive</td><td class="num">4</td><td class="num">4</td><td class="num">3</td><td>6 seconds</td></tr>
+<tr><td>Mage</td><td>Combustion</td><td class="num mono">190319</td><td>threat</td><td class="num">6</td><td class="num">5</td><td class="num">–</td><td>10 seconds</td></tr>
+<tr><td>Mage</td><td>Icy Veins</td><td class="num mono">12472</td><td>threat</td><td class="num">5</td><td class="num">3</td><td class="num">–</td><td>25 seconds</td></tr>
+<tr><td>Mage</td><td>Ice Block</td><td class="num mono">45438</td><td>defensive</td><td class="num">2</td><td class="num">1</td><td class="num">–</td><td>10 seconds</td></tr>
+<tr><td>Warlock</td><td>Summon Infernal</td><td class="num mono">1122</td><td>threat</td><td class="num">8</td><td class="num">8</td><td class="num">–</td><td>250 milliseconds</td></tr>
+<tr><td>Warlock</td><td>Summon Darkglare</td><td class="num mono">205180</td><td>threat</td><td class="num">8</td><td class="num">8</td><td class="num">2</td><td>20 seconds</td></tr>
+<tr><td>Warlock</td><td>Unending Resolve</td><td class="num mono">104773</td><td>defensive</td><td class="num">8</td><td class="num">8</td><td class="num">5</td><td>8 seconds</td></tr>
+<tr><td>Monk</td><td>Storm, Earth, and Fire</td><td class="num mono">137639</td><td>threat</td><td class="num">1</td><td class="num">1</td><td class="num">–</td><td>n/a</td></tr>
+<tr><td>Monk</td><td>Touch of Karma</td><td class="num mono">122470</td><td>defensive</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>10 seconds</td></tr>
+<tr><td>Monk</td><td>Life Cocoon</td><td class="num mono">116849</td><td>defensive</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td>12 seconds</td></tr>
+<tr><td>Druid</td><td>Celestial Alignment</td><td class="num mono">194223</td><td>threat</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td>15 seconds</td></tr>
+<tr><td>Druid</td><td>Berserk</td><td class="num mono">106951</td><td>threat</td><td class="num">1</td><td class="num">1</td><td class="num">–</td><td>15 seconds</td></tr>
+<tr><td>Druid</td><td>Barkskin</td><td class="num mono">22812</td><td>defensive</td><td class="num">8</td><td class="num">1</td><td class="num">1</td><td>8 seconds</td></tr>
+<tr><td>Demon Hunter</td><td>Metamorphosis</td><td class="num mono">191427</td><td>threat</td><td class="num">4</td><td class="num">4</td><td class="num">–</td><td>n/a</td></tr>
+<tr><td>Demon Hunter</td><td>The Hunt</td><td class="num mono">370965</td><td>threat</td><td class="num">8</td><td class="num">4</td><td class="num">4</td><td>2 seconds</td></tr>
+<tr><td>Demon Hunter</td><td>Blur</td><td class="num mono">212800</td><td>defensive</td><td class="num">8</td><td class="num">8</td><td class="num">5</td><td>10 seconds</td></tr>
+<tr><td>Evoker</td><td>Dragonrage</td><td class="num mono">375087</td><td>threat</td><td class="num">8</td><td class="num">8</td><td class="num">8</td><td>18 seconds</td></tr>
+<tr><td>Evoker</td><td>Obsidian Scales</td><td class="num mono">363916</td><td>defensive</td><td class="num">8</td><td class="num">8</td><td class="num">8</td><td>12 seconds</td></tr>
+<tr><td>Mage</td><td>Polymorph</td><td class="num mono">118</td><td>cc</td><td class="num">3</td><td class="num">3</td><td class="num">1</td><td>1 minute</td></tr>
+<tr><td>Druid</td><td>Cyclone</td><td class="num mono">33786</td><td>cc</td><td class="num">8</td><td class="num">3</td><td class="num">3</td><td>5 seconds</td></tr>
+<tr><td>Warlock</td><td>Fear</td><td class="num mono">5782</td><td>cc</td><td class="num">7</td><td class="num">7</td><td class="num">3</td><td>n/a</td></tr>
+<tr><td>Shaman</td><td>Hex</td><td class="num mono">51514</td><td>cc</td><td class="num">8</td><td class="num">8</td><td class="num">2</td><td>1 minute</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 
   <h2>2. The first matcher didn't work</h2>
   <p>The first version compared the rough shape of the sound's spectrum (18 mel bands) between live audio and each clip. Arena audio is a dense mix of abilities, footsteps, voice comms and music. Much of it has the same rough spectral shape as many spell sounds, so the matcher either missed spells or kept firing.</p>

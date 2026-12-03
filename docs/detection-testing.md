@@ -23,7 +23,7 @@ results were, and how to reproduce them. Testing date: 2026-12-02.
 
 | Source | What | Where |
 |--------|------|-------|
-| Spell library | 182 clips for 40 retail (Midnight) spells, harvested from Wowhead spell pages | `training/sounds/wowhead/` (committed) |
+| Spell library | 191 clips for 40 retail (Midnight) spells, harvested from Wowhead spell pages | `training/sounds/wowhead/` (committed) |
 | Preset | 165 landmark fingerprints built from those clips | `presets/wowhead-fingerprints.json` |
 | Arena VODs | Mistweaver 3v3 (`H6SrKEvYOKE`), Frost Mage shuffle (`Y3rmL729e-k`), BM Hunter 3v3 (`8ks0rDodUKA`), Arms Warrior shuffle (`wR9UmftBUAY`) | `training/downloads/` (gitignored) |
 | Real stream | Bajheera Fury/Arms Warrior, arena + BGs, 7 h 08 m (`YhxY1_MQjUg`) | `training/downloads/` (gitignored) |
@@ -45,6 +45,81 @@ yt-dlp "https://www.youtube.com/watch?v=<id>" -f bestaudio -o "training/download
 | `--min-matches=N` | Detection threshold (hashes agreeing on one time offset). |
 | `LANDMARK_OVERRIDES='{...}'` | Overrides `LANDMARK` settings in both `train:wowhead` and `detect-vod`, for tuning. |
 | `training/verify-xcorr.mjs` | Independent check that doesn't use landmarks: normalized waveform cross-correlation (NCC) between the stream and the clip at each detection, compared with 150 random positions. |
+
+## Spell parsing results
+
+What the Wowhead harvest and fingerprinting produced (`training/sounds/wowhead/harvest.json`,
+`presets/wowhead-fingerprints.json`):
+
+| | Count |
+|---|---|
+| Spells in the manifest | 40 (20 threat, 16 defensive, 4 cc) across 13 classes |
+| Spells with at least one fingerprinted cue | 40 / 40 |
+| Sound kits found on Wowhead pages | 84 |
+| Clips downloaded | 191 |
+| Cues fingerprinted (clips used) | 165 |
+| Landmark hashes in the preset | 165,919 |
+| Cues from generic-looking files (`PreCast*`, `FX_*`, numeric titles) | 56 |
+| Cues from files shared with another spell | 14 |
+| Spells whose cues are all spell-specific | 18 / 40 |
+
+Clips not fingerprinted (191 − 165 = 26) were looping “state” sounds, skipped
+whenever the spell also had a one-shot cast or impact sound.
+
+All 16 defensives have a buff duration, which the “Attack” timer needs.
+Durations for threats and cc are recorded but unused; some are not meaningful
+(Summon Infernal lists 250 ms; Storm, Earth, and Fire, Metamorphosis and Fear
+list none).
+
+Two spells needed a second pass:
+- Spell Reflection (23920) failed on the first pass with a navigation error and
+  succeeded on retry.
+- Blur's button spell (198589) has no sounds; the manifest now uses the buff
+  (212800), which does.
+
+| Class | Spell | ID | Role | Kits | Clips | Cues | Generic | Shared | Landmarks | Duration |
+|-------|-------|---:|------|-----:|------:|-----:|--------:|-------:|----------:|----------|
+| Warrior | Recklessness | 1719 | threat | 2 | 4 | 4 | 1 | 0 | 2,958 | 12 seconds |
+| Warrior | Avatar | 107574 | threat | 1 | 1 | 1 | 0 | 0 | 1,457 | 24 seconds |
+| Warrior | Spell Reflection | 23920 | defensive | 1 | 1 | 1 | 0 | 0 | 2,242 | 5 seconds |
+| Paladin | Avenging Wrath | 31884 | threat | 4 | 4 | 4 | 0 | 0 | 4,694 | 20 seconds |
+| Paladin | Divine Shield | 642 | defensive | 3 | 7 | 7 | 0 | 6 | 8,531 | 8 seconds |
+| Paladin | Blessing of Protection | 1022 | defensive | 4 | 8 | 8 | 1 | 6 | 8,764 | 10 seconds |
+| Hunter | Trueshot | 288613 | threat | 1 | 1 | 1 | 0 | 0 | 1,349 | 15 seconds |
+| Hunter | Bestial Wrath | 19574 | threat | 1 | 1 | 1 | 0 | 0 | 1,143 | 15 seconds |
+| Hunter | Aspect of the Turtle | 186265 | defensive | 2 | 2 | 2 | 0 | 1 | 2,403 | 8 seconds |
+| Rogue | Shadow Blades | 121471 | threat | 1 | 2 | 2 | 2 | 0 | 3,522 | 12 seconds |
+| Rogue | Adrenaline Rush | 13750 | threat | 1 | 3 | 3 | 0 | 0 | 3,260 | 15 seconds |
+| Rogue | Cloak of Shadows | 31224 | defensive | 1 | 5 | 5 | 0 | 0 | 4,480 | 5 seconds |
+| Priest | Power Infusion | 10060 | threat | 2 | 5 | 5 | 0 | 0 | 3,334 | 15 seconds |
+| Priest | Pain Suppression | 33206 | defensive | 3 | 5 | 5 | 0 | 0 | 5,326 | 8 seconds |
+| Death Knight | Pillar of Frost | 51271 | threat | 2 | 8 | 3 | 3 | 0 | 3,322 | 12 seconds |
+| Death Knight | Anti-Magic Shell | 48707 | defensive | 2 | 5 | 5 | 0 | 0 | 7,125 | 5 seconds |
+| Death Knight | Icebound Fortitude | 48792 | defensive | 2 | 2 | 2 | 0 | 0 | 1,128 | 8 seconds |
+| Shaman | Ascendance | 114050 | threat | 3 | 8 | 8 | 2 | 0 | 5,842 | 15 seconds |
+| Shaman | Spirit Link Totem | 98008 | defensive | 2 | 4 | 4 | 3 | 0 | 4,847 | 6 seconds |
+| Mage | Combustion | 190319 | threat | 3 | 6 | 5 | 0 | 0 | 3,560 | 10 seconds |
+| Mage | Icy Veins | 12472 | threat | 3 | 5 | 3 | 0 | 0 | 2,250 | 25 seconds |
+| Mage | Ice Block | 45438 | defensive | 2 | 2 | 1 | 0 | 0 | 760 | 10 seconds |
+| Warlock | Summon Infernal | 1122 | threat | 3 | 8 | 8 | 0 | 0 | 7,323 | 250 milliseconds |
+| Warlock | Summon Darkglare | 205180 | threat | 2 | 8 | 8 | 2 | 0 | 8,996 | 20 seconds |
+| Warlock | Unending Resolve | 104773 | defensive | 2 | 8 | 8 | 5 | 0 | 10,644 | 8 seconds |
+| Monk | Storm, Earth, and Fire | 137639 | threat | 1 | 1 | 1 | 0 | 0 | 1,394 | n/a |
+| Monk | Touch of Karma | 122470 | defensive | 1 | 1 | 1 | 1 | 0 | 1,777 | 10 seconds |
+| Monk | Life Cocoon | 116849 | defensive | 3 | 3 | 2 | 1 | 0 | 1,971 | 12 seconds |
+| Druid | Celestial Alignment | 194223 | threat | 2 | 2 | 2 | 1 | 0 | 3,322 | 15 seconds |
+| Druid | Berserk | 106951 | threat | 1 | 1 | 1 | 0 | 0 | 1,211 | 15 seconds |
+| Druid | Barkskin | 22812 | defensive | 2 | 8 | 1 | 0 | 1 | 1,273 | 8 seconds |
+| Demon Hunter | Metamorphosis | 191427 | threat | 1 | 4 | 4 | 0 | 0 | 2,975 | n/a |
+| Demon Hunter | The Hunt | 370965 | threat | 4 | 8 | 4 | 4 | 0 | 5,456 | 2 seconds |
+| Demon Hunter | Blur | 212800 | defensive | 3 | 8 | 8 | 5 | 0 | 9,835 | 10 seconds |
+| Evoker | Dragonrage | 375087 | threat | 2 | 8 | 8 | 8 | 0 | 8,623 | 18 seconds |
+| Evoker | Obsidian Scales | 363916 | defensive | 1 | 8 | 8 | 8 | 0 | 6,304 | 12 seconds |
+| Mage | Polymorph | 118 | cc | 3 | 3 | 3 | 1 | 0 | 1,905 | 1 minute |
+| Druid | Cyclone | 33786 | cc | 2 | 8 | 3 | 3 | 0 | 384 | 5 seconds |
+| Warlock | Fear | 5782 | cc | 2 | 7 | 7 | 3 | 0 | 5,931 | n/a |
+| Shaman | Hex | 51514 | cc | 3 | 8 | 8 | 2 | 0 | 4,298 | 1 minute |
+| **Total** | | | | **84** | **191** | **165** | **56** | **14** | **165,919** | |
 
 ## 1. Mel-cosine matcher (v1, deleted)
 

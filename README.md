@@ -43,7 +43,7 @@ coach looks for those exact recordings in what the mic hears.
 1. **Collect the sounds.** `training/wowhead-harvest.mjs` opens each spell's
    Wowhead page in a visible Chrome window, one at a time (a person solves any
    captcha). It downloads the files listed under **Sounds**, and reads the
-   buff **Duration** for the “Attack” timer. 40 spells, 182 clips.
+   buff **Duration** for the “Attack” timer. 40 spells, 191 clips.
 2. **Fingerprint them.** `landmark.js` turns each clip into landmark hashes,
    the technique Shazam uses: spectrogram peaks paired into
    (frequency, frequency, time-gap) hashes. The site ships only these hashes,
