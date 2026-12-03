@@ -11,12 +11,8 @@ audio_cue_index.json
 *.jsonl
 *.wav
 !tests/fixtures/*.wav
-*.mp3
-*.ogg
-*.flac
-*.m4a
-*.aac
-*.opus
-*.aiff
-*.aif
-*.caf
+
+training/.chrome-profile/
+# Wowhead spell clips are committed on purpose (see training/README.md)
+# !training/sounds/wowhead/**/*.ogg
+# !training/sounds/wowhead/**/*.mp3

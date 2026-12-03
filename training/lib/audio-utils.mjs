@@ -79,4 +79,18 @@ export async function decodeSegmentToMono16k(audioPath, startSec, endSec) {
   return new Float32Array(buffer.buffer, buffer.byteOffset, buffer.byteLength / 4);
 }
 
+export async function decodeFileToMono16k(audioPath) {
+  const args = [
+    "-hide_banner",
+    "-loglevel", "error",
+    "-i", audioPath,
+    "-ac", "1",
+    "-ar", String(SAMPLE_RATE),
+    "-f", "f32le",
+    "pipe:1",
+  ];
+  const buffer = await runCommand("ffmpeg", args);
+  return new Float32Array(buffer.buffer, buffer.byteOffset, buffer.byteLength / 4);
+}
+
 export { SAMPLE_RATE };

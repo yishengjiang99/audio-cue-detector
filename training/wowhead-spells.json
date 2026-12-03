@@ -1,0 +1,60 @@
+{
+  "game": "retail",
+  "expansion": "Midnight",
+  "notes": "Roles: threat = enemy offensive cooldown -> say RUN now; defensive = enemy major defensive -> say ATTACK when the buff ends (cast + buffDuration); cc = crowd control on a healer -> say ATTACK now. buffDuration is scraped from Wowhead; set it here to override.",
+  "spells": [
+    { "class": "Warrior", "spellId": 1719, "name": "Recklessness", "role": "threat" },
+    { "class": "Warrior", "spellId": 107574, "name": "Avatar", "role": "threat" },
+    { "class": "Warrior", "spellId": 23920, "name": "Spell Reflection", "role": "defensive" },
+
+    { "class": "Paladin", "spellId": 31884, "name": "Avenging Wrath", "role": "threat" },
+    { "class": "Paladin", "spellId": 642, "name": "Divine Shield", "role": "defensive" },
+    { "class": "Paladin", "spellId": 1022, "name": "Blessing of Protection", "role": "defensive" },
+
+    { "class": "Hunter", "spellId": 288613, "name": "Trueshot", "role": "threat" },
+    { "class": "Hunter", "spellId": 19574, "name": "Bestial Wrath", "role": "threat" },
+    { "class": "Hunter", "spellId": 186265, "name": "Aspect of the Turtle", "role": "defensive" },
+
+    { "class": "Rogue", "spellId": 121471, "name": "Shadow Blades", "role": "threat" },
+    { "class": "Rogue", "spellId": 13750, "name": "Adrenaline Rush", "role": "threat" },
+    { "class": "Rogue", "spellId": 31224, "name": "Cloak of Shadows", "role": "defensive" },
+
+    { "class": "Priest", "spellId": 10060, "name": "Power Infusion", "role": "threat" },
+    { "class": "Priest", "spellId": 33206, "name": "Pain Suppression", "role": "defensive" },
+
+    { "class": "Death Knight", "spellId": 51271, "name": "Pillar of Frost", "role": "threat" },
+    { "class": "Death Knight", "spellId": 48707, "name": "Anti-Magic Shell", "role": "defensive" },
+    { "class": "Death Knight", "spellId": 48792, "name": "Icebound Fortitude", "role": "defensive" },
+
+    { "class": "Shaman", "spellId": 114050, "name": "Ascendance", "role": "threat" },
+    { "class": "Shaman", "spellId": 98008, "name": "Spirit Link Totem", "role": "defensive" },
+
+    { "class": "Mage", "spellId": 190319, "name": "Combustion", "role": "threat" },
+    { "class": "Mage", "spellId": 12472, "name": "Icy Veins", "role": "threat" },
+    { "class": "Mage", "spellId": 45438, "name": "Ice Block", "role": "defensive" },
+
+    { "class": "Warlock", "spellId": 1122, "name": "Summon Infernal", "role": "threat" },
+    { "class": "Warlock", "spellId": 205180, "name": "Summon Darkglare", "role": "threat" },
+    { "class": "Warlock", "spellId": 104773, "name": "Unending Resolve", "role": "defensive" },
+
+    { "class": "Monk", "spellId": 137639, "name": "Storm, Earth, and Fire", "role": "threat" },
+    { "class": "Monk", "spellId": 122470, "name": "Touch of Karma", "role": "defensive" },
+    { "class": "Monk", "spellId": 116849, "name": "Life Cocoon", "role": "defensive" },
+
+    { "class": "Druid", "spellId": 194223, "name": "Celestial Alignment", "role": "threat" },
+    { "class": "Druid", "spellId": 106951, "name": "Berserk", "role": "threat" },
+    { "class": "Druid", "spellId": 22812, "name": "Barkskin", "role": "defensive" },
+
+    { "class": "Demon Hunter", "spellId": 191427, "name": "Metamorphosis", "role": "threat" },
+    { "class": "Demon Hunter", "spellId": 370965, "name": "The Hunt", "role": "threat" },
+    { "class": "Demon Hunter", "spellId": 212800, "name": "Blur", "role": "defensive", "notes": "198589 is the button spell (no sounds/duration); 212800 is the buff" },
+
+    { "class": "Evoker", "spellId": 375087, "name": "Dragonrage", "role": "threat" },
+    { "class": "Evoker", "spellId": 363916, "name": "Obsidian Scales", "role": "defensive" },
+
+    { "class": "Mage", "spellId": 118, "name": "Polymorph", "role": "cc" },
+    { "class": "Druid", "spellId": 33786, "name": "Cyclone", "role": "cc" },
+    { "class": "Warlock", "spellId": 5782, "name": "Fear", "role": "cc" },
+    { "class": "Shaman", "spellId": 51514, "name": "Hex", "role": "cc" }
+  ]
+}
