@@ -267,3 +267,33 @@ Next steps:
 - Validate on a real phone next to speakers.
 - Record in-room examples with **Record Example from Live**; they are
   fingerprinted the same way.
+
+## Real-stream Proof (2026-12-02): Bajheera Warrior stream YhxY1_MQjUg (7 h 08 m)
+
+Landmark detection over the full stream took about 2 minutes. Of 1,159 calls,
+1,105 have only 8–9 matches and are spread across unrelated spells (178
+"Dragonrage" in a Warrior stream), so they are mostly noise. Calls with 12 or
+more matches are almost all **Recklessness**, the streamer's own button.
+
+Proof window 6:35–7:00:
+- 7 Recklessness hits with ≥12 matches, spaced 1:51–3:47 apart, which fits its
+  90 s cooldown. One pair is 44 s apart.
+- Independent check: normalized waveform cross-correlation against the Wowhead
+  file at each hit, compared with 150 random stream positions.
+  - Recklessness: 5/7 confirmed (NCC 0.30–0.45 vs random max 0.28) and 2 likely.
+  - Polymorph at 6:36:55–59: NCC 0.91–0.95, a near-exact copy of the file.
+  - Hits at 10 matches (Fear) were not confirmed.
+
+Findings:
+1. **The approach works.** Harvested spell files are detectable inside a real
+   streamed mix of game audio, voice and music.
+2. **Min matches 8 is too low for real streams.** Confirmed hits had 12–50
+   matches; 10 was the noise floor. Raise the default to about 12.
+3. **Sound file ≠ spell.** The matched files were
+   `SPELL_WR_GladiatorStance_Cast` (listed on the Recklessness page) and
+   `PreCastMageLow`, a generic mage precast that is not Polymorph-specific.
+   - 56 of 165 preset cues come from generic-looking files (PreCast*, FX_*, numeric
+     titles).
+   - 7 files are shared between spells (Divine Shield/BoP, Barkskin/Turtle).
+   - Next step: keep only files unique to one spell. Generic precasts could be
+     relabelled as class-level cues such as "Mage casting".
