@@ -1,276 +1,175 @@
 # Solo Shuffle Audio Coach
 
-**Production:** https://yishengjiang99.github.io/audio-cue-detector/
+**Open it:** https://yishengjiang99.github.io/audio-cue-detector/ ·
+**How it works:** [Hearing Arena Cooldowns](https://yishengjiang99.github.io/audio-cue-detector/docs/spell-sound-approach.html)
 
-An audio-only companion for retail WoW arena (Midnight). You open the web page
-on your **phone** and set it next to your PC speakers while you play. It listens
-for spell sounds and talks back:
+An audio-only companion for retail World of Warcraft arena (Midnight). Open the
+website on your **phone**, set the phone next to your PC speakers, and keep
+playing. The phone listens for enemy spell sound effects and tells you what to
+do:
 
-- **“Run”** when an enemy offensive cooldown is heard (Recklessness,
-  Combustion, Pillar of Frost…).
-- **“Attack”** when an enemy defensive wears off. The page hears Ice Block,
-  Divine Shield, Cloak… being cast, counts down the buff, and calls as it ends.
-- **“Attack”** right away when crowd control on a healer is heard
-  (Polymorph, Cyclone, Fear, Hex).
+| You hear | When | Examples |
+|----------|------|----------|
+| **“Run”** | Right away, when an enemy offensive cooldown is heard | Recklessness, Combustion, Pillar of Frost, Metamorphosis |
+| **“Attack”** | As an enemy defensive wears off: the phone hears it cast and counts down its buff duration | Ice Block, Divine Shield, Cloak of Shadows, Barkskin |
+| **“Attack”** | Right away, when crowd control on a healer is heard | Polymorph, Cyclone, Fear, Hex |
 
-It does not attach to World of Warcraft, read game memory, inspect packets,
-send inputs, or infer hidden state.
+It's a coaching aid that only listens and talks. It never attaches to the game,
+reads memory, inspects network traffic, sends inputs or automates anything.
 
-**Advisory only.** This tool coaches human decisions from audio you provide or
-route into the browser. It never automates gameplay.
-
-## Project Layout
-
-```text
-index.html          Web UI (Live Coach, Cue Library, Analysis Session)
-app.js              Detection, library management, session workflow
-combat-log.js       WoW combat log parser and alignment helpers
-styles.css          Dark-themed UI styles
-actions.example.json  Example strategy substring map
-presets/wowhead-fingerprints.json  Built-in spell library (fingerprints + roles)
-training/wowhead-*  Wowhead spell-sound harvester + fingerprinter
-training/sounds/wowhead/  Harvested spell clips + harvest.json (committed)
-bin/audio-cue-coach.js  Local static file server
-training/           Optional Node.js / Python YouTube fingerprint trainers
-package.json        npm start / audio-cue-coach bin entry
-agent.md            Contributor and agent workflow notes
-```
-
-## Run
-
-From the project directory:
-
-```bash
-npm start
-```
-
-Or run the bin script directly:
-
-```bash
-node bin/audio-cue-coach.js
-```
-
-Optional custom port:
-
-```bash
-node bin/audio-cue-coach.js 8080
-# or
-PORT=8080 npm start
-```
-
-After linking globally (`npm link`), you can also run:
-
-```bash
-audio-cue-coach
-```
-
-Open locally:
-
-```text
-http://127.0.0.1:4173
-```
-
-Or use the public GitHub Pages build (deployed on every push to `main`):
-
-```text
-https://yishengjiang99.github.io/audio-cue-detector/
-```
-
-Select a **microphone**, click **Choose Microphone** to grant browser access,
-load local cue audio files and an optional player-authored strategy map, then
-start detection. The hero **Start** button does all of this in one tap: it loads
-the built-in Wowhead spell library, asks for the mic, and starts listening.
-
-## Phone Companion Setup
+## Use It on Your Phone
 
 1. On your phone, open https://yishengjiang99.github.io/audio-cue-detector/.
-   Microphone access needs HTTPS, so use the Pages URL rather than the local dev
-   server.
+   Use this HTTPS address; browsers only allow the microphone on secure pages.
 2. Play WoW through your **PC speakers**, not headphones, so the phone can hear
    the game. Put the phone near a speaker.
-3. Tap **Start Live Coach** and allow the microphone. The screen stays awake
-   while the coach runs.
-4. Calls play through the phone speaker, or one earbud. Settings on Live Coach:
-   - **Spoken words**: turn off to get tones instead (high = Attack, low = Run).
-   - **Also say the spell name**, e.g. “Run, Combustion”.
-   - **Attack lead**: how early “Attack” is called before a defensive ends
-     (default 0.5 s).
+3. Tap **Start Live Coach** and allow the microphone. The built-in spell library
+   loads automatically, and the screen stays awake while the coach runs.
+4. Calls play through the phone speaker or one earbud. While a call is playing,
+   the phone ignores the mic so it doesn't react to its own voice.
 
-While a call is playing, the page ignores what the mic hears, so it doesn't
-react to its own voice.
+Settings on **Live Coach**:
+- **Spoken words**: turn off to get tones instead (high = Attack, low = Run).
+- **Also say the spell name**, e.g. “Run, Combustion”.
+- **Attack lead**: how early “Attack” comes before a defensive ends (default
+  0.5 s).
+- **Min matches**: how strict detection is (see Status).
 
-## Built-in Spell Library (Wowhead)
+## How It Works
 
-`presets/wowhead-fingerprints.json` covers 2–3 key spells per class from
-`training/wowhead-spells.json`. Each spell has a role:
+The game plays the same recorded sound file every time a spell is cast, so the
+coach looks for those exact recordings in what the mic hears.
 
-| Role | Example | Call |
-|------|---------|------|
-| `threat` | Recklessness, Combustion, Metamorphosis | “Run” immediately |
-| `defensive` | Ice Block, Divine Shield, Cloak of Shadows | “Attack” at cast + buff duration − lead |
-| `cc` | Polymorph, Cyclone, Fear, Hex | “Attack” immediately |
+1. **Collect the sounds.** `training/wowhead-harvest.mjs` opens each spell's
+   Wowhead page in a visible Chrome window, one at a time (a person solves any
+   captcha). It downloads the files listed under **Sounds**, and reads the
+   buff **Duration** for the “Attack” timer. 40 spells, 182 clips.
+2. **Fingerprint them.** `landmark.js` turns each clip into landmark hashes,
+   the technique Shazam uses: spectrogram peaks paired into
+   (frequency, frequency, time-gap) hashes. The site ships only these hashes,
+   in `presets/wowhead-fingerprints.json` (165 cues).
+3. **Listen.** On the phone, an AudioWorklet resamples the mic to 16 kHz, and
+   `landmark.js` hashes the live audio the same way. A spell is detected when
+   enough hashes agree on one moment in time. Background noise produces scattered
+   matches that never line up.
+4. **Speak.** Each spell's role (threat, defensive or cc) decides whether the
+   phone says “Run” now, “Attack” now, or “Attack” when the buff ends.
 
-Buff durations are scraped from each spell's Wowhead page. To rebuild the
-library, or to change roles and spells, see `training/README.md`
-(`npm run harvest:wowhead`, then `npm run train:wowhead`).
+The full explanation with test results is on
+[Hearing Arena Cooldowns](https://yishengjiang99.github.io/audio-cue-detector/docs/spell-sound-approach.html).
+Method details and commands to reproduce are in
+[`docs/detection-testing.md`](docs/detection-testing.md).
 
-## Microphone Input Only
+## Status
 
-Live detection and Analysis Session recording use **physical microphones**
-only. Click **Choose Microphone** to pick a mic and open the browser media
-input stream. Virtual loopback devices (BlackHole, VB-Cable, Stereo Mix, etc.)
-are filtered out of the device list.
+Tested on recorded arena VODs and a 7-hour stream, not yet on a real phone in a
+real room.
 
-Point your mic at your speakers or use open-back headphones if you want room
-audio to reach the coach. System output / loopback capture is intentionally not
-supported.
+- **Simulated tests:** spell clips mixed into real arena audio were caught
+  93–100% of the time, with under 1 false call a minute. With a simulated
+  phone-in-a-room path, the rate was 46–88%, with no false calls. Calls come
+  about 0.5–0.8 s after the sound starts.
+- **Real stream:** detections with 12+ matching hashes were confirmed by an
+  independent waveform check, including the streamer's own Recklessness
+  casts, spaced to fit its cooldown.
+- **Known issues:**
+  - The default **Min matches** of 8 is too low for real streams; about 12 is
+    the right bar.
+  - About a third of the library comes from generic sounds (shared precasts and
+    effects), so a match doesn't always identify the exact spell.
+  - Divine Shield and Blessing of Protection share the same files.
+  - Only harvested recordings are recognised. A sound variant not in the
+    library is caught about 11% of the time.
+- “Attack” after a defensive is timed from the cast sound. A buff that is
+  dispelled or cancelled early still waits out the full timer.
 
-## Features
+## Spell Library
 
-### Live Coach
+`training/wowhead-spells.json` lists 2–3 spells per class with their roles:
 
-- Real-time waveform and spectrum visualizers.
-- An `AudioWorkletProcessor` resamples the mic to 16 kHz and streams 128 ms
-  chunks to the main thread.
-- **Landmark fingerprinting** (`landmark.js`), the same technique Shazam uses:
-  - It finds spectrogram peaks, pairs nearby peaks into hashes, and reports a
-    clip when enough hashes agree on one time offset.
-  - Spell sounds are fixed recordings, so this matches them exactly while
-    ignoring other game audio.
-- Tunable **Min matches** (default 8), per-spell refractory, global action
-  cooldown, and Attack lead.
-- Spoken calls (“Run” / “Attack”) or tones.
-- **Record Example from Live** captures the last ~1.5 s of input while the
-  service is running.
+| Role | Call |
+|------|------|
+| `threat` | “Run” immediately |
+| `defensive` | “Attack” at cast + buff duration − Attack lead |
+| `cc` | “Attack” immediately |
 
-### Cue Library
-
-- View, play (when audio blob is available), relabel, and delete cues.
-- **Export Fingerprints**: JSON with labels, actions and landmark hashes only
-  (no audio). Older mel-feature exports are skipped on import.
-- **Import Fingerprints** — merge exported libraries from another machine.
-
-### Analysis Session
-
-Combine recorded fight audio with an exported `WoWCombatLog.txt` to rapidly
-build labeled training data:
-
-1. **Start Recording** (or upload session audio).
-2. Upload the matching combat log (normal or Advanced Combat Logging).
-3. Align log events to audio with the **Log offset** slider or **Suggest
-   Offset from Audio**.
-4. **Generate Proposals** — short segments around audible log events (casts,
-   auras, damage).
-5. **Review** each proposal: play, adjust boundaries, edit label/action, add
-   approximate direction notes, then **Confirm to Library**.
-
-Position hints from Advanced Combat Logging and stereo balance are marked
-**approximate** and optional. Nothing is added automatically — you confirm every
-example.
-
-## Allowed Inputs
-
-- User-provided audio clips.
-- Microphone audio that the user explicitly grants via **Choose Microphone**.
-- User-exported combat logs from `_retail_/Logs/WoWCombatLog.txt`.
-- User-authored strategy maps such as `actions.example.json`.
-- User notes, reviews, or manually exported data that do not require extracting
-  hidden game state or game assets.
-
-Do not datamine, reverse engineer, or parse CASC assets.
-
-Spell sound clips downloaded from Wowhead's spell pages are **committed** under
-`training/sounds/wowhead/` so the preset can be rebuilt reproducibly. The repo
-owner chose this, and they remain Blizzard's audio. The GitHub Pages deploy
-excludes that folder, so the live site serves only the fingerprint preset.
-
-## YouTube Training (Node.js / Python, optional)
-
-Build cue fingerprints from labeled segments in arena YouTube VODs — offline
-only, not part of the live browser runtime.
-
-Example VOD: [THE 3v3 GRIND BEGINS! - Midnight Season 1 Arena](https://www.youtube.com/watch?v=H6SrKEvYOKE)
-
-1. Copy `training/sources.example.json` → `training/sources.json` and edit
-   segment timestamps / `PUSH` `PULL` `NEUTRAL` labels.
-2. Install `yt-dlp` and `ffmpeg`.
-3. Run either trainer:
+To change spells or roles, edit the manifest and rebuild:
 
 ```bash
-npm run train:youtube          # Node.js
-npm run train:youtube:py       # Python (calls Node for fingerprints)
+npm run harvest:wowhead   # visible Chrome; prints CAPTCHA_WAIT if a person is needed
+npm run train:wowhead     # rebuilds presets/wowhead-fingerprints.json
 ```
 
-4. Import `training/output/fingerprints-*.json` in **Cue Library**.
+See [`training/README.md`](training/README.md) for options.
 
-See `training/README.md` for full workflow and data boundaries.
+## More Tools in the App
 
-## Strategy Map
+- **Cue Library**: view, play, relabel and delete cues; load the Wowhead preset;
+  export and import fingerprint files (landmark hashes and labels only, no audio).
+- **Record Example from Live**: saves the last ~1.5 s of mic audio as a new cue.
+  This is the best way to add sounds exactly as your speakers and room produce
+  them.
+- **Analysis Session**: record fight audio, load the matching
+  `WoWCombatLog.txt`, line the two up, and review proposed clips around casts
+  and auras before confirming them into the library.
+- **YouTube trainers** (optional, offline): build cues from labelled VOD
+  segments with `npm run train:youtube` or `npm run train:youtube:py`.
+- **Strategy map**: a JSON file mapping filename or label substrings to
+  `PUSH` / `PULL` / `NEUTRAL` for your own cue files (see
+  `actions.example.json`).
 
-The map matches filename or label substrings to advisory actions:
+## Data Boundaries
 
-```json
-{
-  "pressure": "PUSH",
-  "reset": "PULL",
-  "unclear": "NEUTRAL"
-}
-```
-
-Legacy `ATTACK` and `RUN` values are accepted as compatibility aliases and are
-normalized to `PUSH` and `PULL`.
-
-## Tuning for 2400 Solo Shuffle
-
-- **Min matches** is how many landmark hashes must agree before a call:
-  - Lower it (5–6) to catch quieter sounds, at the cost of occasional false
-    calls.
-  - Raise it in a loud room.
-  - On VOD tests, 8 gave zero false alarms.
-- **Refractory** spaces out repeated detections of the *same* spell. Every
-  sound variant of one spell counts as that spell.
-- **Global cooldown** spaces out repeated `PUSH` or `PULL` recommendations
-  across different cues.
-- Build a focused library: enemy cooldowns → `PULL`, go windows → `PUSH`,
-  ambiguous UI sounds → `NEUTRAL` or discard.
-
-## Limitations
-
-- Live input is microphone-only; game audio must reach the mic acoustically or via speaker playback.
-- Landmarks match the exact recordings in the library. Sounds not harvested
-  (other variants, other spells) are not detected.
-- On an injection test (`training/detect-vod.mjs --inject --room`), the
-  simulated phone path caught about 50–88% of spells, with a median call 0.5–0.6 s
-  after the sound starts. Detection has not been validated with a real phone.
-- Cue library is in-memory only. Reloading clears custom cues; the Wowhead preset reloads with one tap.
-- Wowhead clips are clean, isolated sounds. Reverb and speaker band-limits remove peaks, so loud rooms or distant phones lower recall.
-- “Defensive down” is timed from the cast sound plus the buff duration. A dispelled or cancelled buff still waits for the full timer.
-- Detection has not been validated in real arena conditions; e2e tests use a mocked mic.
-- Highest-scoring cue wins with no margin check when PUSH and PULL cues score similarly.
-- Combat-log alignment is manual/semi-automatic; clock drift may require offset tweaks.
-- Stereo/position metadata is supplementary and approximate.
-- Offline-capable after the page loads; no server required for normal use.
-
-See `THREAD_CONTEXT.md` for the full gap assessment and prioritized roadmap,
-and `docs/detection-testing.md` for how detection was tested and the results.
+- Input is microphone-only. Virtual loopback devices (BlackHole, VB-Cable,
+  Stereo Mix) are filtered out, and system-output capture isn't supported.
+- No datamining, reverse engineering or CASC parsing.
+- Wowhead spell clips are committed under `training/sounds/wowhead/` so the
+  preset can be rebuilt; this was the repo owner's decision, and the clips
+  remain Blizzard's audio. The Pages deploy excludes that folder, so the live
+  site serves only fingerprint hashes.
+- VOD audio and your own recordings stay out of git.
 
 ## Development
 
-Syntax-check JavaScript:
+Run locally:
 
 ```bash
-node --check app.js
-node --check combat-log.js
-node --check bin/audio-cue-coach.js
+npm start                 # http://127.0.0.1:4173
+PORT=8080 npm start       # custom port
 ```
 
-End-to-end tests (Playwright, mocked microphone):
+Phones need HTTPS for the microphone, so test on a phone with the Pages URL. It
+redeploys on every push to `main`.
+
+Tests:
 
 ```bash
 npm install
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e          # mocked mic; streams real harvested clips through the matcher
 ```
 
-See `agent.md` for repository boundaries, safety constraints, remote persistence
-workflow, and agent commit/push expectations.
+Detection tests on recorded audio:
+
+```bash
+node training/detect-vod.mjs <audio>                 # what the phone would say, with timestamps
+node training/detect-vod.mjs --inject --room <audio> # recall test with simulated phone path
+```
+
+### Project Layout
+
+```text
+index.html, app.js, styles.css   The website (Live Coach, Cue Library, Analysis Session)
+landmark.js                      Landmark fingerprinting + live matcher (browser and Node)
+cue-processor.js                 AudioWorklet: resamples mic to 16 kHz, streams chunks
+audio-dsp.js                     FFT used by landmark.js
+combat-log.js                    Combat log parser and alignment helpers
+presets/wowhead-fingerprints.json  Built-in spell library (hashes + roles)
+training/                        Harvester, fingerprinters, VOD detection tools
+training/sounds/wowhead/         Harvested spell clips + harvest.json
+docs/                            Approach write-up (HTML) and detection testing notes
+bin/audio-cue-coach.js           Local static server
+```
+
+Contributor notes: [`agent.md`](agent.md). Roadmap and gap assessment:
+[`THREAD_CONTEXT.md`](THREAD_CONTEXT.md).
